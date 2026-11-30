@@ -100,6 +100,39 @@ footer a:hover{opacity:1}
   .grid{grid-template-columns:1fr 1fr}
   .item{grid-template-columns:60px 78px 1fr 36px}
 }
+
+/* --- ESTILOS MODO JC SERVICIOS Y MAQUINARIAS SPA (ORDEN DE TRABAJO) --- */
+header.jc-mode{background:#14332b;border-bottom:3px solid #d97706}
+.company-switcher{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#e2e8f0;padding:6px;border-radius:13px;margin-bottom:12px}
+.company-btn{border:0;border-radius:9px;padding:11px 10px;font-weight:800;font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:#475569;transition:all .18s}
+.company-btn.active-myc{background:#17324d;color:#fff;box-shadow:0 2px 6px #0002}
+.company-btn.active-jc{background:#14332b;color:#fff;box-shadow:0 2px 6px #0002;border:1.5px solid #f59e0b}
+.jc-talonario-hdr{border:2px solid #1e3a8a;border-radius:10px;background:#fff;padding:10px 12px;margin-bottom:14px;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px}
+.jc-talonario-hdr img{width:60px;height:60px;object-fit:contain}
+.jc-talonario-center{text-align:center;line-height:1.28}
+.jc-talonario-center h2{margin:0;font-size:15px;color:#1e3a8a;font-weight:900;letter-spacing:.3px}
+.jc-talonario-center p{margin:2px 0 0;font-size:11.5px;color:#1e3a8a;font-weight:700}
+.jc-talonario-folio{border:1.5px solid #1e3a8a;border-radius:7px;padding:6px 10px;text-align:center;min-width:130px;background:#f8fafc}
+.jc-talonario-folio span{display:block;font-size:10px;font-weight:800;color:#1e3a8a;text-transform:uppercase}
+.jc-talonario-folio b{display:block;font-size:16px;color:#15803d;font-family:monospace;margin-top:2px}
+.jc-days-bar{display:grid;grid-template-columns:repeat(7,1fr);border:1.5px solid #1e3a8a;border-radius:8px;overflow:hidden;text-align:center;font-size:12.5px;font-weight:800;background:#fff}
+.jc-day-cell{padding:7px 2px;border-right:1px solid #cbd5e1;color:#334155}
+.jc-day-cell:last-child{border-right:0}
+.jc-day-cell.active{background:#dcfce7;color:#15803d;font-weight:900}
+.jc-type-checks{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px;background:#f8fafc;padding:9px;border-radius:9px;border:1px solid #cbd5e1}
+.jc-type-chk{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#1e3a8a;cursor:pointer;margin:0}
+.jc-type-chk input{width:17px;height:17px;margin:0}
+.jc-badge{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:800}
+.myc-badge{background:#e0f2fe;color:#1e40af;border:1px solid #93c5fd;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:800}
+.jc-combo-box{margin-top:12px;padding:12px;border-radius:10px;background:#fff;border:1.5px dashed #0f766e}
+.jc-chip-group{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.jc-chip-btn{border:1.5px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;transition:all .15s}
+.jc-chip-btn.active{background:#14332b;color:#fff;border-color:#f59e0b;box-shadow:0 2px 5px #0002}
+.jc-combo-preview{margin-top:10px;padding:8px 11px;border-radius:8px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:12.5px;font-weight:700}
+@media(max-width:560px){
+  .jc-talonario-hdr{grid-template-columns:50px 1fr;gap:8px}
+  .jc-talonario-folio{grid-column:1 / -1}
+}
 </style>
 </head>
 <body>
@@ -126,7 +159,31 @@ footer a:hover{opacity:1}
 
   <!-- VISTA TRABAJADOR (Única vista visible por defecto) -->
   <section id="trabajador">
+    <!-- SELECTOR DE ÁREA / EMPRESA: MYC SPA vs JC SERVICIOS Y MAQUINARIAS SPA -->
+    <div class="company-switcher">
+      <button type="button" id="btnModoMYC" class="company-btn active-myc" onclick="cambiarModoEmpresa('MYC')">
+        🛠️ MYC SpA (Mantenimiento)
+      </button>
+      <button type="button" id="btnModoJC" class="company-btn" onclick="cambiarModoEmpresa('JC')">
+        🚜 JC Maquinarias (Orden Trabajo)
+      </button>
+    </div>
+
     <div class="card">
+      <!-- ENCABEZADO OFICIAL TIPO TALONARIO (Solo visible en modo JC Maquinarias) -->
+      <div id="jcTalonarioHeader" class="jc-talonario-hdr hidden">
+        <img id="jcTalonarioLogo" alt="JC">
+        <div class="jc-talonario-center">
+          <h2>JC SERVICIOS Y MAQUINARIAS SPA</h2>
+          <p>78.095.669-0 · MOVIMIENTO DE TIERRA</p>
+          <p>TELÉFONO: +569 5394 5041 - +569 6835 2481</p>
+        </div>
+        <div class="jc-talonario-folio">
+          <span>ORDEN DE TRABAJO</span>
+          <b id="jcFolioPreview">Nº AUTO</b>
+          <input id="jcFolioPapel" placeholder="Nº Papel (opc. ej: 004565)" style="margin-top:4px;padding:4px 6px;font-size:11.5px;text-align:center;border:1px dashed #15803d;border-radius:5px" title="Si además anotaste un reporte de papel, puedes escribir aquí su número (opcional)">
+        </div>
+      </div>
       <div id="workerSavedBox" class="worker-banner hidden">
         <div>
           <span class="muted" style="display:block;font-size:11.5px">REPORTE GENERADO POR:</span>
@@ -158,6 +215,7 @@ footer a:hover{opacity:1}
         <div class="muted" style="margin-top:5px">Lo seleccionas o escribes solo la 1ª vez y quedará fijo automáticamente en este teléfono.</div>
       </div>
 
+      <div id="mycCuadrillaSection">
       <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0">
 
       <div>
@@ -184,17 +242,109 @@ footer a:hover{opacity:1}
         <div id="crewChips" class="crew-chips"></div>
         <div id="crewSummary" class="muted" style="margin-top:6px;font-size:12px">Sin acompañantes adicionales agregados (1 persona: quien genera el reporte).</div>
       </div>
+      </div>
+    </div>
+
+    <!-- TARJETA EXCLUSIVA JC MAQUINARIAS: SELECCIÓN DE MÁQUINA / PATENTE Y MODALIDAD -->
+    <div id="jcMaquinariaCard" class="card hidden" style="border:1.5px solid #14332b;background:#f8fafc">
+      <div class="row">
+        <div>
+          <label style="color:#14332b">🚜 MÁQUINA / PATENTE <span style="color:#dc2626">*</span></label>
+          <select id="jcMaquinaSelect" onchange="alSeleccionarMaquinaJc(this.value)">
+            <option value="">— Seleccionar Máquina / Camión —</option>
+          </select>
+          <div style="margin-top:6px">
+            <label style="font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;margin:0;color:#14332b">
+              <input id="jcOtraMaquinaChk" type="checkbox" style="width:auto" onchange="toggleOtraMaquinaJc()"> ✍️ Ingreso manual (otra máquina / patente)
+            </label>
+          </div>
+          <div id="jcOtraMaquinaBox" class="hidden" style="margin-top:8px;background:#fff;padding:10px;border-radius:9px;border:1px solid #cbd5e1">
+            <div class="row" style="gap:8px">
+              <div>
+                <label style="font-size:12px">Tipo de Máquina <span style="color:#dc2626">*</span></label>
+                <input id="jcManualTipo" placeholder="Ej: CAMION, RETROEXCAVADORA, TRACTOR" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+              </div>
+              <div>
+                <label style="font-size:12px">Patente o Marca / Modelo <span style="color:#dc2626">*</span></label>
+                <input id="jcManualPatenteMarca" placeholder="Ej: BZZD55 o VALTRA / CAT 420E" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label style="color:#14332b">☑️ Tipo en Talonario (Automático o Manual)</label>
+          <div class="jc-type-checks">
+            <label class="jc-type-chk"><input type="radio" name="jcCatRadio" value="RETROEXCAVADORA" onchange="actualizarVistaMedicionJc()"> RETROEXCAVADORA</label>
+            <label class="jc-type-chk"><input type="radio" name="jcCatRadio" value="EXCAVADORA" onchange="actualizarVistaMedicionJc()"> EXCAVADORA</label>
+            <label class="jc-type-chk"><input type="radio" name="jcCatRadio" value="CAMION" onchange="actualizarVistaMedicionJc()"> CAMIÓN</label>
+            <label class="jc-type-chk"><input type="radio" name="jcCatRadio" value="TRACTOR" onchange="actualizarVistaMedicionJc()"> TRACTOR / OTRO</label>
+          </div>
+          <div style="margin-top:10px">
+            <label style="font-size:13px;color:#14332b">🏗️ Tipo de Orden / Destino</label>
+            <select id="jcTipoOrden" onchange="alCambiarTipoOrdenJc()">
+              <option value="FAENA_CLIENTE">🏗️ Faena / Trabajo en Cliente (Plantel)</option>
+              <option value="TALLER">🔧 Taller / Mantención / Repuestos (Interno JC)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN AMIGABLE: EQUIPO CON ACOPLADO (BATEA / CAMA BAJA) O TRASLADO DE OTRA MÁQUINA -->
+      <div class="jc-combo-box">
+        <label style="margin:0;cursor:pointer;display:flex;align-items:center;gap:8px;color:#14332b;font-size:13.5px">
+          <input id="jcUsaAcopladoChk" type="checkbox" style="width:18px;height:18px" onchange="toggleAcopladoTrasladoJc()">
+          <span>🔗 <b>¿Lleva Acoplado o Traslada otro Equipo?</b> <span class="muted" style="font-weight:400">(Ej: Tracto + Batea, Tracto + Cama Baja, Traslado de Maquinaria)</span></span>
+        </label>
+
+        <div id="jcAcopladoPanel" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0">
+          <div>
+            <label style="font-size:12.5px;color:#17324d;margin-bottom:4px">1️⃣ ¿Qué acoplado o rampla lleva? <span class="muted" style="font-weight:400">(Toca un botón)</span></label>
+            <div class="jc-chip-group">
+              <button type="button" class="jc-chip-btn" data-acop="BATEA" onclick="seleccionarChipAcopladoJc('BATEA')">🚛 + BATEA</button>
+              <button type="button" class="jc-chip-btn" data-acop="CAMA BAJA" onclick="seleccionarChipAcopladoJc('CAMA BAJA')">🛤️ + CAMA BAJA</button>
+              <button type="button" class="jc-chip-btn" data-acop="CARRO / COLOSO" onclick="seleccionarChipAcopladoJc('CARRO / COLOSO')">🚜 + CARRO / COLOSO</button>
+              <button type="button" class="jc-chip-btn" data-acop="SIN ACOPLADO" onclick="seleccionarChipAcopladoJc('SIN ACOPLADO')">📦 Sin acoplado (Sobre camión)</button>
+              <button type="button" class="jc-chip-btn" data-acop="OTRO" onclick="seleccionarChipAcopladoJc('OTRO')">✍️ Otro acoplado...</button>
+            </div>
+            <input id="jcAcopladoInput" class="hidden" placeholder="Escribe el acoplado y/o patente (ej: BATEA JKLP-12)" style="margin-top:8px;text-transform:uppercase" oninput="this.value=this.value.toUpperCase();actualizarResumenCombinacionJc()">
+          </div>
+
+          <div style="margin-top:12px">
+            <label style="font-size:12.5px;color:#17324d;margin-bottom:5px">2️⃣ ¿Traslada otra Máquina o Equipo encima? <span class="muted" style="font-weight:400">(Opcional — ej: Miniexcavadora en la Cama Baja)</span></label>
+            <div class="row" style="gap:8px">
+              <div>
+                <select id="jcEquipoTrasladadoSelect" onchange="alSeleccionarEquipoTrasladadoJc(this.value)">
+                  <option value="">— No traslada otra máquina (Solo trabajo con acoplado) —</option>
+                </select>
+              </div>
+              <div id="jcEquipoTrasladadoManualWrap" class="hidden">
+                <input id="jcEquipoTrasladadoManual" placeholder="Escribe qué máquina o carga traslada..." style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase();actualizarResumenCombinacionJc()">
+              </div>
+            </div>
+          </div>
+
+          <div id="jcComboPreview" class="jc-combo-preview">
+            🚜 Combinación activa: Selecciona acoplado o máquina trasladada arriba.
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
       <div class="row">
         <div>
-          <label>Lugar <span style="color:#dc2626">*</span></label>
+          <label>🤝 1. Cliente <span style="color:#dc2626">*</span></label>
+          <input id="cliente" list="clientesList" placeholder="Escribe o selecciona el Cliente (ej: AGRICOLA SUPER)" value="AGRICOLA SUPER">
+          <datalist id="clientesList"></datalist>
+          <div class="muted" style="margin-top:4px">Selecciona de la lista o escribe el nombre del cliente.</div>
+        </div>
+        <div>
+          <label>📍 2. Lugar / Plantel <span style="color:#dc2626">*</span></label>
           <input id="lugar" list="lugaresList" placeholder="Escribe parte del lugar, por ejemplo: bri">
           <datalist id="lugaresList"></datalist>
           <div class="muted" style="margin-top:4px">Busca escribiendo algunas letras.</div>
-          <div style="margin-top:9px">
-            <label style="font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+          <div style="margin-top:7px">
+            <label style="font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0">
               <input id="otro" type="checkbox" style="width:auto" onchange="toggleOtro()"> Otro lugar
             </label>
           </div>
@@ -202,56 +352,126 @@ footer a:hover{opacity:1}
             <input id="otroLugar" placeholder="Escribe el lugar de trabajo">
           </div>
         </div>
+      </div>
+      <div class="row" style="margin-top:12px">
         <div>
+          <label>🔢 3. N° de Aviso Cliente <span class="muted">(opcional)</span></label>
+          <input id="numeroAviso" placeholder="Ej: 10458920 (si el cliente entregó N° de aviso)" oninput="if($('recNumeroAviso'))$('recNumeroAviso').value=this.value">
+          <div class="muted" style="margin-top:4px">Número de aviso u orden entregada por el cliente.</div>
+        </div>
+        <div id="mycPatenteWrap">
           <label>🚗 Patente del vehículo <span class="muted">(opcional)</span></label>
           <input id="patente" placeholder="Ej: ABCD-12 o AB-1234" style="text-transform:uppercase" maxlength="10" oninput="this.value=this.value.toUpperCase();try{localStorage.setItem('patenteVehiculoTerreno',this.value.trim())}catch(e){}">
           <div class="muted" style="margin-top:4px">Patente de la camioneta o móvil en terreno.</div>
-          <div style="margin-top:9px">
-            <label>🔢 N° de Aviso Cliente <span class="muted">(opcional)</span></label>
-            <input id="numeroAviso" placeholder="Ej: 10458920 (si el cliente entregó N° de aviso)" oninput="if($('recNumeroAviso'))$('recNumeroAviso').value=this.value">
-            <div class="muted" style="margin-top:4px">Número de aviso u orden entregada por el cliente.</div>
-          </div>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="row">
-        <div><label>Fecha inicio</label><input id="fi" type="date"></div>
-        <div><label>Fecha término</label><input id="ft" type="date"></div>
+        <div><label id="lblFechaIni">Fecha inicio</label><input id="fi" type="date" onchange="actualizarDiaSemanaJc();recalcularTotalHorasJc()"></div>
+        <div id="wrapFechaTer"><label>Fecha término</label><input id="ft" type="date" onchange="recalcularTotalHorasJc()"></div>
+        <!-- BARRA DÍA DE LA SEMANA TIPO TALONARIO (Solo visible en modo JC Maquinarias) -->
+        <div id="jcDiaSemanaWrap" class="hidden">
+          <label style="color:#1e3a8a">Día de la Semana (Automático)</label>
+          <div id="jcDaysBar" class="jc-days-bar">
+            <div class="jc-day-cell" data-day="1">L</div>
+            <div class="jc-day-cell" data-day="2">M</div>
+            <div class="jc-day-cell" data-day="3">M</div>
+            <div class="jc-day-cell" data-day="4">J</div>
+            <div class="jc-day-cell" data-day="5">V</div>
+            <div class="jc-day-cell" data-day="6">S</div>
+            <div class="jc-day-cell" data-day="0">D</div>
+          </div>
+        </div>
       </div>
       <div class="row" style="margin-top:12px">
-        <div><label>Hora inicio <span style="color:#dc2626">*</span></label><input id="hi" type="text" inputmode="numeric" placeholder="HH:MM (ej: 08:30)" maxlength="5"></div>
-        <div><label>Hora término <span style="color:#dc2626">*</span></label><input id="ht" type="text" inputmode="numeric" placeholder="HH:MM (ej: 17:30)" maxlength="5"></div>
+        <div><label>Hora inicio <span style="color:#dc2626">*</span></label><input id="hi" type="text" inputmode="numeric" placeholder="HH:MM (ej: 08:00)" maxlength="5" oninput="recalcularTotalHorasJc()" onblur="norm('hi');recalcularTotalHorasJc()"></div>
+        <div><label>Hora término <span style="color:#dc2626">*</span></label><input id="ht" type="text" inputmode="numeric" placeholder="HH:MM (ej: 17:30)" maxlength="5" oninput="recalcularTotalHorasJc()" onblur="norm('ht');recalcularTotalHorasJc()"></div>
       </div>
-      <div class="row" style="margin-top:12px">
+
+      <!-- BLOQUE EXCLUSIVO JC MAQUINARIAS: TOTAL HORAS CORRIDAS + HORÓMETRO MÁQUINA Y/O KILÓMETROS CAMIÓN -->
+      <div id="jcHorasMedicionWrap" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1.5px dashed #cbd5e1">
+        <div>
+          <label style="color:#15803d">⏱️ TOTAL, HORAS (Horas corridas sin descontar colación)</label>
+          <input id="jcTotalHoras" type="number" step="0.1" min="0" placeholder="Ej: 9.5" style="font-weight:900;font-size:17px;color:#15803d;background:#f0fdf4;border:1.5px solid #86efac">
+          <div class="muted" style="margin-top:3px;font-size:11.5px">Se calcula automático de Hora Inicio a Término (corrido para cobro a cliente). Las horas extraordinarias o emergencias se detectan y resaltan solo en el Panel Logístico.</div>
+        </div>
+
+        <!-- HORÓMETRO DE LA MÁQUINA -->
+        <div id="jcHorometroBox" style="margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px">
+          <label style="color:#17324d;font-size:13px;margin-bottom:8px">🚜 Control de Horómetro de Máquina <span class="muted" style="font-weight:400">(Excavadoras, Retroexcavadoras, Tractores)</span></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div>
+              <label style="font-size:11.5px">Horómetro Inicial</label>
+              <input id="jcHoroIni" type="number" step="0.1" min="0" placeholder="Ej: 1753.3" oninput="recalcularHorometroJc()">
+            </div>
+            <div>
+              <label style="font-size:11.5px">Horómetro Final</label>
+              <input id="jcHoroFin" type="number" step="0.1" min="0" placeholder="Ej: 1762.8" oninput="recalcularHorometroJc()">
+            </div>
+            <div>
+              <label style="font-size:11.5px;color:#0f766e">Total Hrs Máquina</label>
+              <input id="jcHoroTotal" type="number" step="0.1" min="0" placeholder="0.0" readonly style="background:#ecfdf5;font-weight:800;color:#0f766e">
+            </div>
+          </div>
+        </div>
+
+        <!-- KILOMETRAJE DEL CAMIÓN -->
+        <div id="jcKilometrosBox" style="margin-top:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:11px">
+          <label style="color:#17324d;font-size:13px;margin-bottom:8px">🚛 Control de Kilómetros Recorridos <span class="muted" style="font-weight:400">(Camiones, Tolva, Aljibe)</span></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">
+            <div>
+              <label style="font-size:11.5px">KM Inicial</label>
+              <input id="jcKmIni" type="number" step="0.1" min="0" placeholder="Ej: 295433" oninput="recalcularKilometrosJc()">
+            </div>
+            <div>
+              <label style="font-size:11.5px">KM Final</label>
+              <input id="jcKmFin" type="number" step="0.1" min="0" placeholder="Ej: 295580" oninput="recalcularKilometrosJc()">
+            </div>
+            <div>
+              <label style="font-size:11.5px;color:#1d4ed8">Total KM</label>
+              <input id="jcKmTotal" type="number" step="0.1" min="0" placeholder="0" readonly style="background:#eff6ff;font-weight:800;color:#1d4ed8">
+            </div>
+            <div>
+              <label style="font-size:11.5px">N° Viajes (opc.)</label>
+              <input id="jcVueltas" type="number" step="1" min="0" placeholder="Ej: 4">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mycPersonasHorarioRow" class="row" style="margin-top:12px">
         <div>
           <label>Personas en cuadrilla <span class="muted">(Automático)</span></label>
           <input id="personas" type="number" min="1" value="1" readonly style="background:#f1f5f9;font-weight:800;color:#0f766e;cursor:default" title="Se calcula automáticamente según los integrantes seleccionados en la cuadrilla">
           <div id="personasAutoHint" class="muted" style="margin-top:4px;font-size:11.5px">Calculado automáticamente: 1 responsable</div>
         </div>
         <div>
-          <label>Tipo de horario</label>
-          <select id="tipoHorario">
-            <option value="Normal">Normal</option>
-            <option value="Emergencia">Emergencia</option>
+          <label>Tipo de trabajo / Horario <span style="color:#dc2626">*</span></label>
+          <select id="tipoHorario" style="font-weight:700" onchange="actualizarEstiloTipoHorario()">
+            <option value="Normal">Normal (Horario habitual)</option>
+            <option value="Horas Extras">Horas Extras</option>
+            <option value="Emergencia">🚨 Emergencia</option>
           </select>
+          <div class="muted" style="margin-top:4px;font-size:11.5px">Marca si el trabajo corresponde a Emergencia u Horas Extras.</div>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <label>Trabajo realizado <span style="color:#dc2626">*</span></label>
+      <label id="lblTrabajoRealizado">Trabajo realizado <span style="color:#dc2626">*</span></label>
       <textarea id="trabajo" placeholder="Describe brevemente el trabajo realizado..."></textarea>
     </div>
 
-    <div class="card">
-      <label>Materiales <span class="muted">(opcional)</span></label>
+    <div id="cardMaterialesOpc" class="card" style="border:1px dashed #94a3b8;background:#f8fafc">
+      <label id="lblMaterialesOpc">Materiales / Repuestos e Insumos <span class="muted">(opcional · 🔒 Solo visible en Logística)</span></label>
+      <div class="muted" style="font-size:12px;margin-top:-3px;margin-bottom:8px">Información interna para control y cotización en Logística (no se muestra al cliente).</div>
       <div id="mat"></div>
-      <button type="button" class="secondary" onclick="add('mat','Material')">+ Agregar material</button>
+      <button type="button" class="secondary" onclick="add('mat','Material / Repuesto / Insumo')">+ Agregar material / repuesto</button>
     </div>
 
-    <div class="card">
+    <div id="cardMaquinariaAdicionalOpc" class="card">
       <label>Maquinaria / equipos <span class="muted">(opcional)</span></label>
       <div id="maq"></div>
       <button type="button" class="secondary" onclick="add('maq','Equipo / maquinaria')">+ Agregar maquinaria</button>
@@ -406,12 +626,11 @@ footer a:hover{opacity:1}
         <div id="cliTrabajo" class="sublist" style="white-space:pre-line;font-size:14px;color:#1f2937;border:1px solid #cbd5e1"></div>
       </div>
 
-      <div class="row" style="margin-top:8px">
-        <div>
-          <label style="font-size:12.5px;color:#475569;margin-bottom:4px">📦 Materiales Utilizados</label>
+      <div style="margin-top:8px">
+        <div class="hidden">
           <div id="cliMateriales" class="sublist"></div>
         </div>
-        <div>
+        <div id="cliMaquinariaWrap">
           <label style="font-size:12.5px;color:#475569;margin-bottom:4px">🚜 Maquinaria / Equipos</label>
           <div id="cliMaquinaria" class="sublist"></div>
         </div>
@@ -557,7 +776,26 @@ footer a:hover{opacity:1}
           <label style="margin:0">Buscar y Filtrar</label>
           <button type="button" class="btn btn-sm secondary" style="background:#f1f5f9; color:#475569; font-weight:600; border:1px solid #cbd5e1; padding:4px 10px; font-size:11.5px; border-radius:6px; cursor:pointer;" onclick="recuperarReportesPerdidos()" title="Herramienta de emergencia: rastrea correos en el servidor solo si se borró la base de datos">🛠️ Rescate Emergencia</button>
         </div>
-        <input id="q" placeholder="Folio (ej: RT-0001), lugar, trabajador o trabajo">
+        <div class="row" style="margin-bottom:10px">
+          <div>
+            <label>🏢 Empresa / Área de Reportes</label>
+            <select id="filtroEmpresa" onchange="cargar()" style="font-weight:700;border:1.5px solid #17324d">
+              <option value="">Todas las áreas (MYC SpA + JC Maquinarias)</option>
+              <option value="MYC">🛠️ Solo Inversiones y Mantenimiento MYC SpA (RT)</option>
+              <option value="JC">🚜 Solo JC Servicios y Maquinarias SpA (OT)</option>
+            </select>
+          </div>
+          <div>
+            <label>🤝 Filtrar por Cliente</label>
+            <select id="filtroCliente" onchange="cargar()" style="font-weight:700;border:1.5px solid #0f766e">
+              <option value="">Todos los clientes</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <label>🔎 Búsqueda Rápida</label>
+          <input id="q" placeholder="Folio (RT-0001 / OT-0001), cliente, patente, máquina, lugar u operador" oninput="cargar()">
+        </div>
         <div class="row" style="margin-top:10px">
           <div><label>Desde</label><input id="desde" type="date"></div>
           <div><label>Hasta</label><input id="hasta" type="date"></div>
@@ -606,24 +844,33 @@ footer a:hover{opacity:1}
           </div>
         </div>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-          <button class="primary" style="flex:1;min-width:180px" onclick="cargar()">🔄 ACTUALIZAR LISTA</button>
-          <a href="https://www.mycmantencion.cl/operaciones/" target="_blank" class="primary" style="flex:1;min-width:180px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#1d4ed8;color:#fff;">📝 ABRIR COTIZADOR</a>
-          <button class="success" style="flex:1.5;min-width:250px" onclick="exportarExcelValorizacion()">📥 EXCEL COTIZACIÓN MYC (RESUMEN + HOJA POR TRABAJO)</button>
+          <button class="primary" style="flex:1;min-width:150px" onclick="cargar()">🔄 ACTUALIZAR LISTA</button>
+          <button class="success" style="flex:1.3;min-width:220px;background:#0f766e" onclick="exportarExcelValorizacion()" title="Exporta a Excel los reportes marcados con ticket (o todos los del cliente/filtro actual)">📊 EXPORTAR EXCEL (CLIENTE / SELECCIÓN)</button>
+          <button class="primary" style="flex:1.3;min-width:220px;background:#b45309" onclick="exportarPdfSeleccionOFiltrados()" title="Exporta en PDF los reportes marcados con ticket (o todos los del cliente/filtro actual)">📄 EXPORTAR PDF (CLIENTE / SELECCIÓN)</button>
+          <a href="https://www.mycmantencion.cl/operaciones/" target="_blank" class="primary" style="flex:1;min-width:170px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#1d4ed8;color:#fff;">📝 ABRIR COTIZADOR</a>
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-          <label style="margin:0">Reportes recibidos en central</label>
-          <span class="muted" style="font-size:12px">☑️ Marca 2 o más reportes para unificarlos en un solo trabajo consolidado.</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <label style="margin:0">Reportes recibidos en central</label>
+            <span class="muted" style="font-size:12px;display:block">☑️ Marca los reportes que quieras exportar (Excel / PDF) o unificar, o usa los botones de selección rápida:</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="secondary btn-sm" onclick="seleccionarTodosVisibles()">☑️ Seleccionar todos los visibles</button>
+            <button type="button" class="secondary btn-sm" onclick="limpiarSeleccionUnificar()">⬜ Quitar selección</button>
+          </div>
         </div>
         <div id="unifyBar" class="hidden" style="background:#eef2ff;border:2px solid #6366f1;border-radius:11px;padding:11px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
-            <b id="unifyCountText" style="color:#312e81;font-size:14px">🔗 0 reportes seleccionados</b>
-            <div class="muted" style="font-size:12px;color:#4338ca">Se unirán horarios, cuadrillas, descripciones, materiales, maquinarias y fotos en 1 solo reporte de Logística.</div>
+            <b id="unifyCountText" style="color:#312e81;font-size:14px">☑️ 0 reportes seleccionados</b>
+            <div class="muted" style="font-size:12px;color:#4338ca">Puedes exportar los reportes seleccionados a <b>Excel (.xlsx)</b> o <b>PDF</b>, o unificarlos si seleccionaste 2 o más.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="primary btn-sm" style="width:auto;background:#4f46e5" onclick="unificarSeleccionados()">🔗 Unificar en 1 Reporte</button>
+            <button type="button" class="success btn-sm" style="width:auto;background:#0f766e" onclick="exportarExcelValorizacion()">📊 Exportar Selección a Excel</button>
+            <button type="button" class="primary btn-sm" style="width:auto;background:#b45309" onclick="exportarPdfSeleccionOFiltrados()">📄 Exportar Selección a PDF</button>
+            <button type="button" id="btnUnificarSel" class="primary btn-sm" style="width:auto;background:#4f46e5" onclick="unificarSeleccionados()">🔗 Unificar en 1 Reporte</button>
             <button type="button" class="secondary btn-sm" onclick="limpiarSeleccionUnificar()">Cancelar selección</button>
           </div>
         </div>
@@ -639,6 +886,50 @@ footer a:hover{opacity:1}
 
 <script>
 const LOGO_MYC = "data:image/jpeg;base64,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";
+const LOGO_JC = "data:image/jpeg;base64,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";
+
+let modoEmpresaActual = localStorage.getItem("modoEmpresaReporte") === "JC" ? "JC" : "MYC";
+
+let clientesCatalogo = [
+  "AGRICOLA SUPER",
+  "GARCES",
+  "BAYER",
+  "GEOPIPE",
+  "VENTISQUERO",
+  "MYC SPA",
+  "JC MAQUINARIAS (INTERNO)"
+];
+
+let operadoresJcCatalogo = [
+  "JUAN PINTO",
+  "ISAIAS NUÑEZ",
+  "LUIS HERRERA",
+  "CAMILO QUINTANILLA",
+  "MARIO FLORES",
+  "GUILLERMO FLORES",
+  "JOSE FERNANDEZ",
+  "GONZALO HUERTA",
+  "NICOLAS PINO"
+];
+
+let maquinariasJcCatalogo = [
+  { codigo: "CAMION - JZCR43", tipo: "CAMION", categoria: "CAMION", patente: "JZCR43", marca: "MERCEDES", modelo: "ACTROS", anio: "2017", medicion: "KM" },
+  { codigo: "CAMION - ZN82000", tipo: "CAMION", categoria: "CAMION", patente: "ZN82000", marca: "FORD", modelo: "CARGO 1721", anio: "2000", medicion: "KM" },
+  { codigo: "CAMION - BZXS51", tipo: "CAMION", categoria: "CAMION", patente: "BZXS51", marca: "FREIGHTLINER", modelo: "M2", anio: "2009", medicion: "KM" },
+  { codigo: "CAMION - BZDB55", tipo: "CAMION", categoria: "CAMION", patente: "BZDB55", marca: "CHEVROLET", modelo: "LQR 918", anio: "2009", medicion: "KM" },
+  { codigo: "CAMION ALJIBE - GBGK22", tipo: "CAMION ALJIBE", categoria: "CAMION", patente: "GBGK22", marca: "FORD", modelo: "CARGO 1723", anio: "2014", medicion: "KM" },
+  { codigo: "CAMION TOLVA - HWPZ42", tipo: "CAMION TOLVA", categoria: "CAMION", patente: "HWPZ42", marca: "MERCEDES", modelo: "ACTROS 4144", anio: "2016", medicion: "KM" },
+  { codigo: "EXCAVADORA - FFZV20", tipo: "EXCAVADORA", categoria: "EXCAVADORA", patente: "FFZV20", marca: "DOOSAN", modelo: "225", anio: "2013", medicion: "HOROMETRO" },
+  { codigo: "EXCAVADORA - VCWY26", tipo: "EXCAVADORA", categoria: "EXCAVADORA", patente: "VCWY26", marca: "SANY", modelo: "215", anio: "2025", medicion: "HOROMETRO" },
+  { codigo: "RETROEXCAVADORA - CYRX58", tipo: "RETROEXCAVADORA", categoria: "RETROEXCAVADORA", patente: "CYRX58", marca: "CATERPILLAR", modelo: "420E", anio: "2005", medicion: "HOROMETRO" },
+  { codigo: "RETROEXCAVADORA - CGKC19", tipo: "RETROEXCAVADORA", categoria: "RETROEXCAVADORA", patente: "CGKC19", marca: "CATERPILLAR", modelo: "420E", anio: "2007", medicion: "HOROMETRO" },
+  { codigo: "RETROEXCAVADORA - LYXB83", tipo: "RETROEXCAVADORA", categoria: "RETROEXCAVADORA", patente: "LYXB83", marca: "JCB", modelo: "3CX 4X4", anio: "2020", medicion: "HOROMETRO" },
+  { codigo: "RETROEXCAVADORA - GYFL72", tipo: "RETROEXCAVADORA", categoria: "RETROEXCAVADORA", patente: "GYFL72", marca: "JCB", modelo: "3C 4X4", anio: "2013", medicion: "HOROMETRO" },
+  { codigo: "MINIEXCAVADORA - CATERPILLAR", tipo: "MINIEXCAVADORA", categoria: "EXCAVADORA", patente: "", marca: "CATERPILLAR", modelo: "305.5 E2CR", anio: "", medicion: "HOROMETRO" },
+  { codigo: "TRACTOR - VALTRA", tipo: "TRACTOR", categoria: "TRACTOR", patente: "", marca: "VALTRA", modelo: "PREMIUM 885", anio: "2003", medicion: "HOROMETRO" },
+  { codigo: "TRACTOR - JOHN DEERE", tipo: "TRACTOR", categoria: "TRACTOR", patente: "", marca: "JOHN DEERE", modelo: "5625", anio: "2011", medicion: "HOROMETRO" }
+];
+
 
 let lugares=["Grupo 26 REPRODUCCIÓN", "STUD TANTEHUE", "SITIO 9", "SITIO 3", "SITIO 4", "SITIO 1", "SITIO 2", "SITIO 7", "SITIO 5", "SITIO 6", "SITIO 8", "Grupo 14 REPRODUCCIÓN", "Grupo 22 REPRODUCCIÓN", "Grupo 16 REPRODUCCIÓN", "Grupo 15 REPRODUCCIÓN", "Grupo 23 REPRODUCCIÓN", "Grupo 10 REPRODUCCIÓN", "Grupo 24 REPRODUCCIÓN", "Grupo 20 REPRODUCCIÓN", "Grupo 21 REPRODUCCIÓN", "Grupo 17 REPRODUCCIÓN", "Grupo 19 REPRODUCCIÓN", "Grupo 18 REPRODUCCIÓN", "LA MINA", "LOS TATAS", "DIVISADERO", "LAS BRISAS", "POCILLAS", "DON SATA", "EL RETORNO", "CASTROL", "CONCEJALES", "PIEDRA DEL JOTE", "EL ALCALDE", "MR DIC", "LA NORIA", "PIEDRA DEL TRARO", "EL MONTE", "MAITENLAHUE", "EL YALI", "EL MILAGRO", "MANZO", "ELHUE", "CORNECHE", "EL TÓTEM", "CHANCÓN 1", "CHANCÓN 2", "EL CARMEN", "LOS GOMEROS", "LA MARAVILLA", "EL QUISCO", "EL ALMENDRO", "ESMERALDA", "TOTIHUE", "LA LECHERIA", "ARBOLEDA", "Don Charles", "RINCÓN DE ABRA", "La Leonera", "Grupo 6 REPRODUCCIÓN", "Grupo 25 REPRODUCCIÓN", "Grupo 8 REPRODUCCIÓN", "Grupo 5 REPRODUCCIÓN", "Grupo 28 REPRODUCCIÓN", "Grupo 12 REPRODUCCIÓN", "STUD RAMIRANA", "STUD SANTA ROSA", "COYA 2 REPRODUCCIÓN", "COYA 1 REPRODUCCIÓN", "TESTAJE", "Grupo 3 REPRODUCCIÓN", "Grupo 4 REPRODUCCIÓN", "Grupo 9 REPRODUCCIÓN", "Grupo 13", "Cuarentena Idahue", "EL MIRADOR", "El litre", "Rapel", "LOS ALAMOS", "EL ESTERO", "HONORABLE", "LA CAÑA", "LA COPA", "LA TOSCA", "EL PEUMO", "EL ESPINO", "LOS LLANOS", "LAS MURALLAS", "LOS CLONQUIS", "VARILLAS", "SAN MANUEL", "LOS CURUROS", "BARRANCAS", "EL CAPRICHO", "BIODIG. CORNECHE", "BIODIG. LA ESTRELLA", "BIODIG. LAS PALMAS GR.21", "BIODIG. PERALILLO", "BIODIG. POCILLAS", "BIODIG. RAMIRANA", "BIODIG. SANTA ROSA", "Compostaje LA ESTRELLA", "Compostaje TANTEHUE", "Compostaje MAITENLAHU", "Compostaje LA MANGA", "Compostaje LA MANGA 2", "Compostaje VALDEBENITO", "Planta TANTEHUE", "Planta LA ESTRELLA", "Planta LA MANGA", "Planta MAITENLAHUE", "Planta PERALILLO", "Planta POCILLAS", "Planta RAMIRANA", "Planta VALDEBENITO", "OF CENTRAL RGUA", "LAGUNA ARBOLEDA", "LAGUNA CASTILLO 6", "LAGUNA CASTILLO 8", "LAGUNA CHANCÓN 1", "LAGUNA CHANCÓN 2", "LAGUNA DON CHARLES", "LAGUNA ALMENDRO", "LAGUNA CARMEN", "LAGUNA EL QUISCO", "LAGUNA GOMEROS", "LAGUNA GR 9 LA HIGUERA", "LAGUNA LOICA ESPINO", "STT LOICA PEUMO", "STT LONGOVILO G14", "STT LONGOVILO G15", "STT LONGOVILO G16", "STT LONGOVILO G22", "STT RINCON DE ABRA", "STT TOTIHUE", "BAYER GRANEROS", "GARCES LAS CABRAS", "GARCES RINCONADA", "GARCES CALIBORO", "GARCES LAS VERTIENTES", "BAYER MELIPILLA", "OFicina Central Longovilo"];
 
@@ -787,11 +1078,16 @@ function instalarApp() {
 }
 
 // --- IDENTIFICACIÓN FIJA DEL TRABAJADOR EN EL TELÉFONO ---
+function obtenerClaveStorageTrabajador() {
+  return modoEmpresaActual === "JC" ? "nombreOperadorJC" : "nombreTrabajadorTerreno";
+}
+
 function actualizarVistaTrabajador() {
-  const guardado = (localStorage.getItem("nombreTrabajadorTerreno") || "").trim();
+  const clave = obtenerClaveStorageTrabajador();
+  const guardado = (localStorage.getItem(clave) || localStorage.getItem("nombreTrabajadorTerreno") || "").trim();
   if (guardado) {
     $("trabajadorNombre").value = guardado;
-    $("workerSavedName").textContent = "👷 " + guardado;
+    $("workerSavedName").textContent = (modoEmpresaActual === "JC" ? "🚜 Operador: " : "👷 ") + guardado;
     $("workerSavedBox").classList.remove("hidden");
     $("workerInputBox").classList.add("hidden");
   } else {
@@ -830,17 +1126,27 @@ function toggleOtroTrabajadorTitular() {
 }
 
 function fijarTrabajador() {
-  const val = $("trabajadorNombre").value.trim();
+  const val = $("trabajadorNombre").value.trim().toUpperCase();
   if (!val) {
     alert("Escribe o selecciona tu nombre y apellido primero.");
     $("trabajadorNombre").focus();
     return;
   }
+  $("trabajadorNombre").value = val;
+  localStorage.setItem(obtenerClaveStorageTrabajador(), val);
   localStorage.setItem("nombreTrabajadorTerreno", val);
-  if (!trabajadoresCatalogo.includes(val)) {
-    trabajadoresCatalogo.push(val);
-    localStorage.setItem("catalogoTrabajadoresMYC", JSON.stringify(trabajadoresCatalogo));
-    poblarListasTrabajadores();
+  if (modoEmpresaActual === "JC") {
+    if (!operadoresJcCatalogo.includes(val)) {
+      operadoresJcCatalogo.push(val);
+      localStorage.setItem("catalogoOperadoresJC", JSON.stringify(operadoresJcCatalogo));
+      poblarListasTrabajadores();
+    }
+  } else {
+    if (!trabajadoresCatalogo.includes(val)) {
+      trabajadoresCatalogo.push(val);
+      localStorage.setItem("catalogoTrabajadoresMYC", JSON.stringify(trabajadoresCatalogo));
+      poblarListasTrabajadores();
+    }
   }
   actualizarVistaTrabajador();
   cargarMisReportes(false);
@@ -1049,14 +1355,17 @@ async function sincronizarCatalogoLugares() {
 }
 
 function poblarListasTrabajadores() {
+  const esJc = modoEmpresaActual === "JC";
+  const listaActiva = esJc ? operadoresJcCatalogo : trabajadoresCatalogo;
+  const etiquetaLista = esJc ? `${listaActiva.length} operadores JC` : `${listaActiva.length} trabajadores`;
   if ($("trabajadoresList")) {
-    $("trabajadoresList").innerHTML = trabajadoresCatalogo.map(x => `<option value="${esc(x)}"></option>`).join("");
+    $("trabajadoresList").innerHTML = listaActiva.map(x => `<option value="${esc(x)}"></option>`).join("");
   }
   if ($("trabajadorSelect")) {
     $("trabajadorSelect").innerHTML =
-      `<option value="">— Seleccionar de la nómina (${trabajadoresCatalogo.length} trabajadores) —</option>` +
+      `<option value="">— Seleccionar de la nómina (${etiquetaLista}) —</option>` +
       `<option value="__MANUAL__">✍️ Ingreso manual (no estoy en el listado)...</option>` +
-      trabajadoresCatalogo.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
+      listaActiva.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join("");
   }
   if ($("integranteSelect")) {
     $("integranteSelect").innerHTML =
@@ -1087,6 +1396,408 @@ async function sincronizarCatalogoTrabajadores() {
       poblarListasTrabajadores();
     }
   } catch (e) {}
+}
+
+function poblarClientes() {
+  if ($("clientesList")) {
+    $("clientesList").innerHTML = clientesCatalogo.map(c => `<option value="${esc(c)}"></option>`).join("");
+  }
+}
+
+function actualizarSelectorFiltroClientes(todosReportes) {
+  const sel = $("filtroCliente");
+  if (!sel) return;
+  const valActual = sel.value;
+  const conteo = {};
+  clientesCatalogo.forEach(c => {
+    const k = String(c || "").trim().toUpperCase();
+    if (k) conteo[k] = 0;
+  });
+  (todosReportes || []).forEach(r => {
+    const cli = String(r.cliente || "AGRICOLA SUPER").trim().toUpperCase();
+    if (cli) {
+      conteo[cli] = (conteo[cli] || 0) + 1;
+      if (!clientesCatalogo.some(x => x.toUpperCase() === cli)) {
+        clientesCatalogo.push(cli);
+      }
+    }
+  });
+  poblarClientes();
+  const clientesConReportes = Object.keys(conteo).sort((a, b) => (conteo[b] - conteo[a]) || a.localeCompare(b));
+  sel.innerHTML =
+    `<option value="">Todos los clientes (${(todosReportes || []).length} reportes)</option>` +
+    clientesConReportes.map(cli => `<option value="${esc(cli)}">🤝 ${esc(cli)} (${conteo[cli]} rep.)</option>`).join("");
+  if (valActual && clientesConReportes.includes(valActual)) {
+    sel.value = valActual;
+  }
+}
+
+let acopladoSeleccionadoJc = "";
+
+function poblarMaquinariasJc() {
+  const sel = $("jcMaquinaSelect");
+  if (sel) {
+    const valActual = sel.value;
+    sel.innerHTML =
+      `<option value="">— Seleccionar Máquina / Camión (${maquinariasJcCatalogo.length} equipos) —</option>` +
+      `<option value="__MANUAL__">✍️ Otra máquina / Ingreso manual...</option>` +
+      maquinariasJcCatalogo.map(m => {
+        const detalle = [m.marca, m.modelo].filter(Boolean).join(" ");
+        const texto = m.patente ? `${m.codigo} (${detalle})` : `${m.codigo}${m.modelo ? " (" + m.modelo + ")" : ""}`;
+        return `<option value="${esc(m.codigo)}">${esc(texto)}</option>`;
+      }).join("");
+    if (valActual) sel.value = valActual;
+  }
+
+  const selTras = $("jcEquipoTrasladadoSelect");
+  if (selTras) {
+    const valTrasAct = selTras.value;
+    selTras.innerHTML =
+      `<option value="">— No traslada otra máquina (Solo trabajo con acoplado) —</option>` +
+      `<option value="__MANUAL__">✍️ Otro equipo / maquinaria trasladada (escribir)...</option>` +
+      maquinariasJcCatalogo.map(m => {
+        const detalle = [m.marca, m.modelo].filter(Boolean).join(" ");
+        const texto = m.patente ? `${m.codigo} (${detalle})` : `${m.codigo}${m.modelo ? " (" + m.modelo + ")" : ""}`;
+        return `<option value="${esc(texto)}">🚜 Traslada: ${esc(texto)}</option>`;
+      }).join("");
+    if (valTrasAct) selTras.value = valTrasAct;
+  }
+}
+
+function toggleAcopladoTrasladoJc() {
+  const act = $("jcUsaAcopladoChk") && $("jcUsaAcopladoChk").checked;
+  if ($("jcAcopladoPanel")) $("jcAcopladoPanel").classList.toggle("hidden", !act);
+  if (!act) {
+    acopladoSeleccionadoJc = "";
+    document.querySelectorAll(".jc-chip-btn").forEach(b => b.classList.remove("active"));
+    if ($("jcAcopladoInput")) {
+      $("jcAcopladoInput").value = "";
+      $("jcAcopladoInput").classList.add("hidden");
+    }
+    if ($("jcEquipoTrasladadoSelect")) $("jcEquipoTrasladadoSelect").value = "";
+    if ($("jcEquipoTrasladadoManual")) $("jcEquipoTrasladadoManual").value = "";
+    if ($("jcEquipoTrasladadoManualWrap")) $("jcEquipoTrasladadoManualWrap").classList.add("hidden");
+  } else {
+    actualizarResumenCombinacionJc();
+  }
+}
+
+function seleccionarChipAcopladoJc(tipoAcop) {
+  acopladoSeleccionadoJc = tipoAcop;
+  document.querySelectorAll(".jc-chip-btn").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-acop") === tipoAcop);
+  });
+  const inp = $("jcAcopladoInput");
+  if (inp) {
+    if (tipoAcop === "OTRO") {
+      inp.classList.remove("hidden");
+      inp.focus();
+    } else {
+      inp.classList.add("hidden");
+      inp.value = "";
+    }
+  }
+  actualizarResumenCombinacionJc();
+}
+
+function alSeleccionarEquipoTrasladadoJc(val) {
+  const wrapMan = $("jcEquipoTrasladadoManualWrap");
+  if (wrapMan) {
+    wrapMan.classList.toggle("hidden", val !== "__MANUAL__");
+    if (val === "__MANUAL__" && $("jcEquipoTrasladadoManual")) {
+      $("jcEquipoTrasladadoManual").focus();
+    }
+  }
+  actualizarResumenCombinacionJc();
+}
+
+function obtenerValoresCombinacionJc() {
+  const act = $("jcUsaAcopladoChk") && $("jcUsaAcopladoChk").checked;
+  if (!act) return { acoplado: "", equipoTrasladado: "", resumenTexto: "" };
+
+  let acop = "";
+  if (acopladoSeleccionadoJc === "OTRO") {
+    acop = ($("jcAcopladoInput") ? $("jcAcopladoInput").value : "").trim().toUpperCase();
+  } else if (acopladoSeleccionadoJc && acopladoSeleccionadoJc !== "SIN ACOPLADO") {
+    acop = acopladoSeleccionadoJc;
+  }
+
+  let eqTras = "";
+  const selVal = $("jcEquipoTrasladadoSelect") ? $("jcEquipoTrasladadoSelect").value : "";
+  if (selVal === "__MANUAL__") {
+    eqTras = ($("jcEquipoTrasladadoManual") ? $("jcEquipoTrasladadoManual").value : "").trim().toUpperCase();
+  } else if (selVal) {
+    eqTras = selVal;
+  }
+
+  const partes = [];
+  if (acop) partes.push(`+ ${acop}`);
+  if (eqTras) partes.push(`TRASLADA: ${eqTras}`);
+  return {
+    acoplado: acop,
+    equipoTrasladado: eqTras,
+    resumenTexto: partes.join(" · ")
+  };
+}
+
+function actualizarResumenCombinacionJc() {
+  const prev = $("jcComboPreview");
+  if (!prev) return;
+  const maqPrincipal = ($("jcMaquinaSelect") && $("jcMaquinaSelect").value && $("jcMaquinaSelect").value !== "__MANUAL__")
+    ? $("jcMaquinaSelect").value
+    : ([($("jcManualTipo") ? $("jcManualTipo").value.trim() : ""), ($("jcManualPatenteMarca") ? $("jcManualPatenteMarca").value.trim() : "")].filter(Boolean).join(" - ") || "Equipo Principal");
+  const { acoplado, equipoTrasladado } = obtenerValoresCombinacionJc();
+  let txt = `🚜 <b>${esc(maqPrincipal)}</b>`;
+  if (acoplado) txt += ` + <b>${esc(acoplado)}</b>`;
+  if (equipoTrasladado) txt += ` → <b>TRASLADA: ${esc(equipoTrasladado)}</b>`;
+  if (!acoplado && !equipoTrasladado) {
+    txt += ` <span class="muted">(Toca un botón arriba si lleva Batea / Cama Baja o elige qué máquina traslada)</span>`;
+  }
+  prev.innerHTML = txt;
+}
+
+async function sincronizarCatalogoJc() {
+  try {
+    const opLocal = JSON.parse(localStorage.getItem("catalogoOperadoresJC") || "[]");
+    if (Array.isArray(opLocal) && opLocal.length) {
+      opLocal.forEach(op => {
+        if (op && !operadoresJcCatalogo.includes(op)) operadoresJcCatalogo.push(op);
+      });
+    }
+    const maqLocal = JSON.parse(localStorage.getItem("catalogoMaquinariasJC") || "[]");
+    if (Array.isArray(maqLocal) && maqLocal.length) {
+      maquinariasJcCatalogo = maqLocal;
+    }
+    poblarMaquinariasJc();
+    if (modoEmpresaActual === "JC") poblarListasTrabajadores();
+    if (!navigator.onLine) return;
+    const resp = await fetch(API_URL + "?action=jc_catalog&v=" + Date.now());
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && Array.isArray(data.operadores) && data.operadores.length) {
+      data.operadores.forEach(op => {
+        if (op && !operadoresJcCatalogo.includes(op)) operadoresJcCatalogo.push(op);
+      });
+      localStorage.setItem("catalogoOperadoresJC", JSON.stringify(operadoresJcCatalogo));
+    }
+    if (data && Array.isArray(data.maquinarias) && data.maquinarias.length) {
+      maquinariasJcCatalogo = data.maquinarias;
+      localStorage.setItem("catalogoMaquinariasJC", JSON.stringify(maquinariasJcCatalogo));
+    }
+    if (data && Array.isArray(data.clientes) && data.clientes.length) {
+      data.clientes.forEach(c => {
+        if (c && !clientesCatalogo.includes(c)) clientesCatalogo.push(c);
+      });
+      localStorage.setItem("catalogoClientesMYC", JSON.stringify(clientesCatalogo));
+    }
+    poblarClientes();
+    poblarMaquinariasJc();
+    if (modoEmpresaActual === "JC") poblarListasTrabajadores();
+  } catch (e) {}
+}
+
+function cambiarModoEmpresa(modo) {
+  modoEmpresaActual = (modo === "JC") ? "JC" : "MYC";
+  try { localStorage.setItem("modoEmpresaReporte", modoEmpresaActual); } catch (e) {}
+  const esJc = modoEmpresaActual === "JC";
+
+  const hdr = document.querySelector("header");
+  if (hdr) hdr.classList.toggle("jc-mode", esJc);
+  if ($("hdrLogo")) $("hdrLogo").src = esJc ? LOGO_JC : LOGO_MYC;
+  if ($("jcTalonarioLogo")) $("jcTalonarioLogo").src = LOGO_JC;
+
+  const h1 = document.querySelector("header h1");
+  const p = document.querySelector("header p");
+  if (h1) h1.textContent = esJc ? "Orden de Trabajo — Maquinarias" : "Reporte de Terreno";
+  if (p) p.textContent = esJc ? "JC Servicios y Maquinarias SpA · RUT 78.095.669-0" : "Inversiones y Mantenimiento MYC SpA";
+
+  if ($("btnModoMYC")) $("btnModoMYC").className = "company-btn" + (!esJc ? " active-myc" : "");
+  if ($("btnModoJC")) $("btnModoJC").className = "company-btn" + (esJc ? " active-jc" : "");
+
+  if ($("jcTalonarioHeader")) $("jcTalonarioHeader").classList.toggle("hidden", !esJc);
+  if ($("mycCuadrillaSection")) $("mycCuadrillaSection").classList.toggle("hidden", esJc);
+  if ($("jcMaquinariaCard")) $("jcMaquinariaCard").classList.toggle("hidden", !esJc);
+  if ($("mycPatenteWrap")) $("mycPatenteWrap").classList.toggle("hidden", esJc);
+  if ($("wrapFechaTer")) $("wrapFechaTer").classList.toggle("hidden", esJc);
+  if ($("jcDiaSemanaWrap")) $("jcDiaSemanaWrap").classList.toggle("hidden", !esJc);
+  if ($("lblFechaIni")) $("lblFechaIni").textContent = esJc ? "Fecha" : "Fecha inicio";
+  if ($("jcHorasMedicionWrap")) $("jcHorasMedicionWrap").classList.toggle("hidden", !esJc);
+  if ($("mycPersonasHorarioRow")) $("mycPersonasHorarioRow").classList.toggle("hidden", esJc);
+  if ($("cardMaquinariaAdicionalOpc")) $("cardMaquinariaAdicionalOpc").classList.toggle("hidden", esJc);
+  if ($("lblTrabajoRealizado")) {
+    $("lblTrabajoRealizado").innerHTML = esJc
+      ? 'DETALLE DE TRABAJO REALIZADO <span style="color:#dc2626">*</span>'
+      : 'Trabajo realizado <span style="color:#dc2626">*</span>';
+  }
+  if ($("trabajo")) {
+    $("trabajo").placeholder = esJc
+      ? "Ej: - Limpieza y movimiento de tierra en pabellón 4-5, 7-8\n- O arreglo de manguera / viaje por repuesto..."
+      : "Describe brevemente el trabajo realizado...";
+  }
+  if ($("lblMaterialesOpc")) {
+    $("lblMaterialesOpc").innerHTML = esJc
+      ? '🔧 Repuestos / Materiales e Insumos <span class="muted">(opcional · 🔒 Solo visible en Panel Logístico)</span>'
+      : '📦 Materiales e Insumos <span class="muted">(opcional · 🔒 Solo visible en Panel Logístico)</span>';
+  }
+
+  const lblQuien = document.querySelector("#workerInputBox > label");
+  if (lblQuien) {
+    lblQuien.innerHTML = esJc
+      ? '👷 NOMBRE OPERADOR <span style="color:#dc2626">*</span>'
+      : '👷 ¿Quién genera el reporte? <span style="color:#dc2626">*</span>';
+  }
+
+  poblarListasTrabajadores();
+  poblarMaquinariasJc();
+  actualizarVistaTrabajador();
+  actualizarDiaSemanaJc();
+  recalcularTotalHorasJc();
+
+  const savedMaq = localStorage.getItem("maquinaSeleccionadaJC") || "";
+  if (esJc && savedMaq && $("jcMaquinaSelect") && !$("jcMaquinaSelect").value) {
+    $("jcMaquinaSelect").value = savedMaq;
+    alSeleccionarMaquinaJc(savedMaq);
+  }
+  cargarMisReportes(false);
+}
+
+function alSeleccionarMaquinaJc(val) {
+  if (!val) return;
+  if (val === "__MANUAL__") {
+    if ($("jcOtraMaquinaChk")) $("jcOtraMaquinaChk").checked = true;
+    toggleOtraMaquinaJc();
+    return;
+  }
+  if ($("jcOtraMaquinaChk")) $("jcOtraMaquinaChk").checked = false;
+  if ($("jcOtraMaquinaBox")) $("jcOtraMaquinaBox").classList.add("hidden");
+  try { localStorage.setItem("maquinaSeleccionadaJC", val); } catch (e) {}
+
+  const maq = maquinariasJcCatalogo.find(m => m.codigo === val);
+  if (maq) {
+    const radios = document.querySelectorAll('input[name="jcCatRadio"]');
+    radios.forEach(r => { r.checked = (r.value === (maq.categoria || "TRACTOR")); });
+    actualizarVistaMedicionJc();
+  }
+  actualizarResumenCombinacionJc();
+}
+
+function toggleOtraMaquinaJc() {
+  const act = $("jcOtraMaquinaChk") && $("jcOtraMaquinaChk").checked;
+  if ($("jcOtraMaquinaBox")) $("jcOtraMaquinaBox").classList.toggle("hidden", !act);
+  if (act) {
+    if ($("jcMaquinaSelect")) $("jcMaquinaSelect").value = "__MANUAL__";
+    if ($("jcManualTipo")) $("jcManualTipo").focus();
+  } else {
+    if ($("jcMaquinaSelect") && $("jcMaquinaSelect").value === "__MANUAL__") {
+      $("jcMaquinaSelect").value = "";
+    }
+  }
+}
+
+function actualizarVistaMedicionJc() {
+  const radio = document.querySelector('input[name="jcCatRadio"]:checked');
+  const cat = radio ? radio.value : "";
+  const horoBox = $("jcHorometroBox");
+  const kmBox = $("jcKilometrosBox");
+  if (!horoBox || !kmBox) return;
+  if (cat === "CAMION") {
+    kmBox.style.border = "2px solid #1d4ed8";
+    kmBox.style.background = "#eff6ff";
+    horoBox.style.border = "1px solid #cbd5e1";
+    horoBox.style.background = "#f8fafc";
+  } else {
+    horoBox.style.border = "2px solid #0f766e";
+    horoBox.style.background = "#f0fdf4";
+    kmBox.style.border = "1px solid #cbd5e1";
+    kmBox.style.background = "#f8fafc";
+  }
+}
+
+function alCambiarTipoOrdenJc() {
+  const tipo = $("jcTipoOrden") ? $("jcTipoOrden").value : "FAENA_CLIENTE";
+  if (tipo === "TALLER") {
+    if ($("cliente") && ($("cliente").value.trim() === "" || $("cliente").value.trim() === "AGRICOLA SUPER")) {
+      $("cliente").value = "JC MAQUINARIAS (INTERNO)";
+    }
+    if ($("lugar") && !$("lugar").value.trim()) {
+      $("lugar").value = "TALLER";
+    }
+    if ($("recNombre") && !$("recNombre").value.trim()) {
+      $("recNombre").value = "J.C.";
+    }
+  } else {
+    if ($("cliente") && $("cliente").value.trim() === "JC MAQUINARIAS (INTERNO)") {
+      $("cliente").value = "AGRICOLA SUPER";
+    }
+  }
+}
+
+function actualizarDiaSemanaJc() {
+  const fiVal = $("fi") ? $("fi").value : "";
+  if ($("ft") && modoEmpresaActual === "JC" && fiVal) {
+    $("ft").value = fiVal;
+  }
+  const cells = document.querySelectorAll("#jcDaysBar .jc-day-cell");
+  if (!cells.length) return;
+  let dayNum = -1;
+  if (fiVal) {
+    const parts = fiVal.split("-").map(Number);
+    if (parts.length === 3 && !Number.isNaN(parts[0])) {
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      dayNum = dt.getDay();
+    }
+  }
+  const labels = { 1: "L", 2: "M", 3: "M", 4: "J", 5: "V", 6: "S", 0: "D" };
+  cells.forEach(c => {
+    const d = Number(c.getAttribute("data-day"));
+    const base = labels[d] || "";
+    if (d === dayNum) {
+      c.classList.add("active");
+      c.textContent = base + " ✓";
+    } else {
+      c.classList.remove("active");
+      c.textContent = base;
+    }
+  });
+}
+
+function recalcularTotalHorasJc() {
+  if (!$("jcTotalHoras")) return;
+  const hi = ($("hi") ? $("hi").value : "").trim();
+  const ht = ($("ht") ? $("ht").value : "").trim();
+  const rx = /^([01]\d|2[0-3]):([0-5]\d)$/;
+  if (!rx.test(hi) || !rx.test(ht)) return;
+  const [h1, m1] = hi.split(":").map(Number);
+  const [h2, m2] = ht.split(":").map(Number);
+  const f1 = new Date((($("fi") && $("fi").value) || "2026-01-01") + "T00:00:00");
+  const f2 = new Date(((modoEmpresaActual === "JC" ? ($("fi") && $("fi").value) : ($("ft") && $("ft").value)) || "2026-01-01") + "T00:00:00");
+  const dias = Math.max(0, Math.round((f2 - f1) / 86400000));
+  let diff = (h2 + m2 / 60) - (h1 + m1 / 60) + dias * 24;
+  if (diff < 0) diff += 24;
+  // Horas corridas sin descontar colación para cobro a cliente
+  $("jcTotalHoras").value = String(Math.round(diff * 100) / 100);
+}
+
+function recalcularHorometroJc() {
+  const ini = parseFloat($("jcHoroIni") ? $("jcHoroIni").value : "");
+  const fin = parseFloat($("jcHoroFin") ? $("jcHoroFin").value : "");
+  if (!Number.isNaN(ini) && !Number.isNaN(fin) && fin >= ini) {
+    const diff = Math.round((fin - ini) * 100) / 100;
+    if ($("jcHoroTotal")) $("jcHoroTotal").value = String(diff);
+  } else {
+    if ($("jcHoroTotal")) $("jcHoroTotal").value = "";
+  }
+}
+
+function recalcularKilometrosJc() {
+  const ini = parseFloat($("jcKmIni") ? $("jcKmIni").value : "");
+  const fin = parseFloat($("jcKmFin") ? $("jcKmFin").value : "");
+  if (!Number.isNaN(ini) && !Number.isNaN(fin) && fin >= ini) {
+    const diff = Math.round((fin - ini) * 10) / 10;
+    if ($("jcKmTotal")) $("jcKmTotal").value = String(diff);
+  } else {
+    if ($("jcKmTotal")) $("jcKmTotal").value = "";
+  }
 }
 
 function seleccionarIntegranteDeLista(val) {
@@ -1338,18 +2049,26 @@ function renderizarMisReportes(lista) {
     const recBadge = rec && rec.firmado
       ? `<span class="badge Terminado" style="font-size:11px">✍️ Firmado por Cliente: ${esc(rec.nombre || "Recibido")}</span>`
       : `<span class="badge Pendiente" style="font-size:11px">⏳ Pendiente firma de cliente</span>`;
+    const esJc = (r.empresa === "JC") || String(r.id || "").startsWith("OT-");
+    const cliTxt = r.cliente ? ` <span class="badge" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1">🤝 ${esc(r.cliente)}</span> ` : "";
+    const empBadge = (esJc ? `<span class="jc-badge">🚜 JC MAQUINARIAS</span>` : `<span class="myc-badge">🛠️ MYC</span>`) + cliTxt;
+    const comboTxtMis = (r.acopladoJc ? ` + ${r.acopladoJc}` : "") + (r.equipoTrasladadoJc ? ` (Traslada: ${r.equipoTrasladadoJc})` : "");
+    const maqTxt = esJc && r.maquinaCodigo ? ` · <b>🚜 Máquina:</b> ${esc(r.maquinaCodigo + comboTxtMis)}` : (r.patente ? ` · <b>🚗 Patente:</b> ${esc(r.patente)}` : "");
+    const hrsCorrTxt = esJc && r.totalHorasJc ? ` (${esc(r.totalHorasJc)} hrs corridas)` : "";
+    const horoTxt = esJc && r.horasHorometro ? ` · <b>⏱️ Horómetro:</b> ${esc(r.horometroInicial)}→${esc(r.horometroFinal)} (${esc(r.horasHorometro)} hrs)` : "";
+    const kmTxt = esJc && r.kmRecorridos ? ` · <b>🛣️ KM:</b> ${esc(r.kmInicial)}→${esc(r.kmFinal)} (${esc(r.kmRecorridos)} km)` : "";
+    const papelTxt = esJc && r.folioPapel ? ` · <b>Talonario Nº:</b> ${esc(r.folioPapel)}` : "";
     const avisoTxt = r.numeroAviso ? ` · <b>N° Aviso:</b> ${esc(r.numeroAviso)}` : "";
-    const patenteTxt = r.patente ? ` · <b>🚗 Patente:</b> ${esc(r.patente)}` : "";
-    const integTxt = Array.isArray(r.integrantes) && r.integrantes.length ? ` · Cuadrilla: +${r.integrantes.length}` : "";
+    const integTxt = !esJc && Array.isArray(r.integrantes) && r.integrantes.length ? ` · Cuadrilla: +${r.integrantes.length}` : "";
     const fotosCount = Array.isArray(r.fotos) ? r.fotos.length : 0;
 
     return `
-      <div class="my-rep-card">
+      <div class="my-rep-card" style="${esJc ? "border-left:4px solid #14332b" : ""}">
         <h4>
-          <span><span class="folio-tag">${esc(r.id)}</span> 📍 ${esc(r.lugar || "Sin lugar")}</span>
+          <span><span class="folio-tag" style="${esJc ? "background:#14332b" : ""}">${esc(r.id)}</span> ${empBadge}📍 ${esc(r.lugar || "Sin lugar")}</span>
           <span class="badge ${esc(String(r.estado || "Terminado").replace(/\s+/g, "-"))}">${esc(r.estado || "Terminado")}</span>
         </h4>
-        <p><b>📅 Fecha:</b> ${esc(r.fechaInicio || "")} (${esc(r.horaInicio || "")} a ${esc(r.horaTermino || "")} hrs)${avisoTxt}${patenteTxt}${integTxt}</p>
+        <p><b>📅 Fecha:</b> ${esc(r.fechaInicio || "")} (${esc(r.horaInicio || "")} a ${esc(r.horaTermino || "")} hrs${hrsCorrTxt})${papelTxt}${avisoTxt}${maqTxt}${horoTxt}${kmTxt}${integTxt}</p>
         <p style="white-space:pre-line"><b>🛠️ Trabajo:</b> ${esc(r.trabajo || "Sin descripción")}</p>
         <div style="margin:5px 0">${recBadge} ${fotosCount > 0 ? `<span class="muted" style="font-size:11.5px">📷 ${fotosCount} foto(s)</span>` : ""}</div>
         <div class="my-rep-actions">
@@ -1482,7 +2201,7 @@ async function init() {
   const savedPat = localStorage.getItem("patenteVehiculoTerreno");
   if (savedPat && $("patente")) $("patente").value = savedPat;
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=26").then(reg => {
+    navigator.serviceWorker.register("sw.js?v=29").then(reg => {
       try { reg.update(); } catch (e) {}
     }).catch(() => {});
   }
@@ -1496,10 +2215,21 @@ async function init() {
       $("installBtn").textContent = "Abrir en Chrome";
     }
   }
+  try {
+    const cliLocal = JSON.parse(localStorage.getItem("catalogoClientesMYC") || "[]");
+    if (Array.isArray(cliLocal)) {
+      cliLocal.forEach(c => { if (c && !clientesCatalogo.includes(c)) clientesCatalogo.push(c); });
+    }
+  } catch (e) {}
+  poblarClientes();
+  const savedCli = localStorage.getItem("ultimoClienteTerreno");
+  if (savedCli && $("cliente")) $("cliente").value = savedCli;
   poblarLugares();
   sincronizarCatalogoLugares();
   poblarListasTrabajadores();
   sincronizarCatalogoTrabajadores();
+  poblarMaquinariasJc();
+  sincronizarCatalogoJc();
   inicializarCanvasFirma("canvasFirmaTerreno");
   inicializarCanvasFirma("canvasFirmaCliente");
 
@@ -1508,6 +2238,7 @@ async function init() {
   $("fi").value = z;
   $("ft").value = z;
 
+  cambiarModoEmpresa(modoEmpresaActual);
   actualizarVistaTrabajador();
   actualizarEstadoRed();
   await migrarPendientesAntiguos();
@@ -1602,6 +2333,18 @@ function build() {
     if (!okAdd) throw Error("Verifica el integrante adicional de la cuadrilla antes de enviar.");
   }
 
+  const cliente = ($("cliente") ? $("cliente").value.trim().toUpperCase() : "AGRICOLA SUPER");
+  if (!cliente) {
+    if ($("cliente")) $("cliente").focus();
+    throw Error("Escribe o selecciona el Cliente (ej: AGRICOLA SUPER).");
+  }
+  try { localStorage.setItem("ultimoClienteTerreno", cliente); } catch (e) {}
+  if (!clientesCatalogo.includes(cliente)) {
+    clientesCatalogo.push(cliente);
+    try { localStorage.setItem("catalogoClientesMYC", JSON.stringify(clientesCatalogo)); } catch (e) {}
+    poblarClientes();
+  }
+
   const otro = $("otro").checked;
   const lugar = otro ? $("otroLugar").value.trim() : $("lugar").value.trim();
   const rx = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -1636,34 +2379,145 @@ function build() {
     };
   }
 
-  const cantPersonas = 1 + integrantesCuadrillaActual.length;
+  const esJc = modoEmpresaActual === "JC";
+  let maquinaCodigo = "";
+  let maquinaTipo = "";
+  let maquinaCategoria = "";
+  let maquinaMarcaModelo = "";
+  let acopladoJc = "";
+  let equipoTrasladadoJc = "";
+  let patente = ($("patente") ? $("patente").value.trim().toUpperCase() : "");
+  let folioPapel = "";
+  let tipoOrdenJc = "";
+  let totalHorasJc = "";
+  let horometroInicial = "";
+  let horometroFinal = "";
+  let horasHorometro = "";
+  let kmInicial = "";
+  let kmFinal = "";
+  let kmRecorridos = "";
+  let vueltasViajes = "";
+  let diaSemanaJc = "";
+  let listaMaquinariaReporte = items("maq");
+
+  if (esJc) {
+    const esManualMaq = $("jcOtraMaquinaChk") && $("jcOtraMaquinaChk").checked;
+    const radioCat = document.querySelector('input[name="jcCatRadio"]:checked');
+    maquinaCategoria = radioCat ? radioCat.value : "RETROEXCAVADORA";
+
+    if (esManualMaq || ($("jcMaquinaSelect") && $("jcMaquinaSelect").value === "__MANUAL__")) {
+      const mTipo = ($("jcManualTipo") ? $("jcManualTipo").value : "").trim().toUpperCase();
+      const mPatMarca = ($("jcManualPatenteMarca") ? $("jcManualPatenteMarca").value : "").trim().toUpperCase();
+      if (!mTipo || !mPatMarca) {
+        if ($("jcManualTipo")) $("jcManualTipo").focus();
+        throw Error("En ingreso manual de máquina, escribe el Tipo de Máquina (ej: CAMION) y la Patente o Marca (ej: BZZD55 o VALTRA).");
+      }
+      maquinaTipo = mTipo;
+      patente = mPatMarca;
+      maquinaCodigo = `${mTipo} - ${mPatMarca}`;
+      maquinaMarcaModelo = mPatMarca;
+    } else {
+      const selVal = ($("jcMaquinaSelect") ? $("jcMaquinaSelect").value : "").trim();
+      if (!selVal) {
+        if ($("jcMaquinaSelect")) $("jcMaquinaSelect").focus();
+        throw Error("Selecciona la Máquina o Camión en '🚜 MÁQUINA / PATENTE' (o marca Ingreso manual).");
+      }
+      const maqObj = maquinariasJcCatalogo.find(m => m.codigo === selVal);
+      maquinaCodigo = selVal;
+      maquinaTipo = maqObj ? maqObj.tipo : selVal;
+      maquinaCategoria = (radioCat && radioCat.value) || (maqObj ? maqObj.categoria : "RETROEXCAVADORA");
+      patente = maqObj && maqObj.patente ? maqObj.patente : (maqObj ? maqObj.marca : "");
+      maquinaMarcaModelo = maqObj ? [maqObj.marca, maqObj.modelo].filter(Boolean).join(" ") : "";
+    }
+
+    folioPapel = ($("jcFolioPapel") ? $("jcFolioPapel").value : "").trim();
+    tipoOrdenJc = ($("jcTipoOrden") ? $("jcTipoOrden").value : "FAENA_CLIENTE");
+    recalcularTotalHorasJc();
+    totalHorasJc = ($("jcTotalHoras") ? $("jcTotalHoras").value : "").trim();
+    horometroInicial = ($("jcHoroIni") ? $("jcHoroIni").value : "").trim();
+    horometroFinal = ($("jcHoroFin") ? $("jcHoroFin").value : "").trim();
+    horasHorometro = ($("jcHoroTotal") ? $("jcHoroTotal").value : "").trim();
+    kmInicial = ($("jcKmIni") ? $("jcKmIni").value : "").trim();
+    kmFinal = ($("jcKmFin") ? $("jcKmFin").value : "").trim();
+    kmRecorridos = ($("jcKmTotal") ? $("jcKmTotal").value : "").trim();
+    vueltasViajes = ($("jcVueltas") ? $("jcVueltas").value : "").trim();
+
+    const fiParts = ($("fi").value || "").split("-").map(Number);
+    if (fiParts.length === 3 && !Number.isNaN(fiParts[0])) {
+      const dt = new Date(fiParts[0], fiParts[1] - 1, fiParts[2]);
+      const mapDia = ["D", "L", "M", "MI", "J", "V", "S"];
+      diaSemanaJc = mapDia[dt.getDay()] || "L";
+    }
+
+    const comboInfo = obtenerValoresCombinacionJc();
+    acopladoJc = comboInfo.acoplado;
+    equipoTrasladadoJc = comboInfo.equipoTrasladado;
+
+    const sufijoCombo = (acopladoJc ? ` + ${acopladoJc}` : "") + (equipoTrasladadoJc ? ` (TRASLADA: ${equipoTrasladadoJc})` : "");
+    const hrsCobro = parseFloat(horasHorometro) > 0 ? horasHorometro : (totalHorasJc || "1");
+    listaMaquinariaReporte = [
+      {
+        cantidad: String(hrsCobro),
+        unidad: "HRS",
+        descripcion: `${maquinaCodigo}${maquinaMarcaModelo ? " (" + maquinaMarcaModelo + ")" : ""}${sufijoCombo}`
+      }
+    ];
+    if (parseFloat(kmRecorridos) > 0) {
+      listaMaquinariaReporte.push({
+        cantidad: String(kmRecorridos),
+        unidad: "KM",
+        descripcion: `KILÓMETROS RECORRIDOS ${maquinaCodigo}${vueltasViajes ? " (" + vueltasViajes + " viajes)" : ""}`
+      });
+    }
+  } else {
+    if (patente) {
+      try { localStorage.setItem("patenteVehiculoTerreno", patente); } catch (e) {}
+    }
+  }
+
+  const cantPersonas = esJc ? 1 : (1 + integrantesCuadrillaActual.length);
   if ($("personas")) $("personas").value = String(cantPersonas);
   const numeroAviso = (($("numeroAviso") ? $("numeroAviso").value : "") || ($("recNumeroAviso") ? $("recNumeroAviso").value : "")).trim();
-  const patente = ($("patente") ? $("patente").value.trim().toUpperCase() : "");
-  if (patente) {
-    try { localStorage.setItem("patenteVehiculoTerreno", patente); } catch (e) {}
-  }
   const uid = "UID-" + Date.now() + "-" + Math.random().toString(16).slice(2, 8);
   return {
     id: uid,
     clientUid: uid,
+    empresa: esJc ? "JC" : "MYC",
+    cliente,
+    folioPapel,
+    tipoOrdenJc,
+    maquinaCodigo,
+    maquinaTipo,
+    maquinaCategoria,
+    maquinaMarcaModelo,
+    acopladoJc,
+    equipoTrasladadoJc,
+    totalHorasJc,
+    horometroInicial,
+    horometroFinal,
+    horasHorometro,
+    kmInicial,
+    kmFinal,
+    kmRecorridos,
+    vueltasViajes,
+    diaSemanaJc,
     trabajador: nombreTrab,
     patente,
     estadoGestion: "Pendiente",
-    integrantes: [...integrantesCuadrillaActual],
+    integrantes: esJc ? [] : [...integrantesCuadrillaActual],
     numeroAviso,
-    solicita: recepcionCliente ? recepcionCliente.nombre : "",
+    solicita: recepcionCliente ? recepcionCliente.nombre : (esJc && tipoOrdenJc === "TALLER" ? "J.C." : ""),
     recepcionCliente,
     lugar,
     fechaInicio: $("fi").value,
-    fechaTermino: $("ft").value,
+    fechaTermino: esJc ? $("fi").value : $("ft").value,
     horaInicio: $("hi").value,
     horaTermino: $("ht").value,
     personas: String(cantPersonas),
     tipoHorario: $("tipoHorario") ? $("tipoHorario").value : "Normal",
     trabajo: $("trabajo").value.trim(),
     materiales: items("mat"),
-    maquinaria: items("maq"),
+    maquinaria: listaMaquinariaReporte,
     estado: $("estado").value,
     creadoLocal: new Date().toISOString(),
     fotosBase64: fotosComprimidas.slice(0, 8)
@@ -1809,7 +2663,20 @@ function limpiar() {
   if ($("recCargo")) $("recCargo").value = "";
   if ($("recObs")) $("recObs").value = "";
   limpiarFirmaCanvas("canvasFirmaTerreno");
-  if ($("tipoHorario")) $("tipoHorario").value = "Normal";
+  if ($("tipoHorario")) { $("tipoHorario").value = "Normal"; actualizarEstiloTipoHorario(); }
+  if ($("jcTipoHorarioMirror")) $("jcTipoHorarioMirror").value = "Normal";
+  if ($("jcFolioPapel")) $("jcFolioPapel").value = "";
+  if ($("jcHoroIni")) $("jcHoroIni").value = "";
+  if ($("jcHoroFin")) $("jcHoroFin").value = "";
+  if ($("jcHoroTotal")) $("jcHoroTotal").value = "";
+  if ($("jcKmIni")) $("jcKmIni").value = "";
+  if ($("jcKmFin")) $("jcKmFin").value = "";
+  if ($("jcKmTotal")) $("jcKmTotal").value = "";
+  if ($("jcVueltas")) $("jcVueltas").value = "";
+  if ($("jcUsaAcopladoChk")) {
+    $("jcUsaAcopladoChk").checked = false;
+    toggleAcopladoTrasladoJc();
+  }
   $("otro").checked = false;
   toggleOtro();
 }
@@ -1960,7 +2827,10 @@ function formatearMinutos(min) {
 }
 
 function analizarHorarioTramoSimple(r) {
-  const declarado = (r.tipoHorario && String(r.tipoHorario).trim() === "Emergencia") ? "Emergencia" : "Normal";
+  const declRaw = String(r.tipoHorario || "Normal").trim();
+  let declarado = "Normal";
+  if (declRaw === "Emergencia") declarado = "Emergencia";
+  else if (declRaw === "Horas Extras" || declRaw === "Hora Extra") declarado = "Horas Extras";
   const fIni = String(r.fechaInicio || "").trim();
   const fTer = String(r.fechaTermino || fIni).trim();
   const [h1, m1] = String(r.horaInicio || "08:00").split(":").map(Number);
@@ -2001,7 +2871,32 @@ function analizarHorarioTramoSimple(r) {
   let marcador1730Texto = "";
   let tieneMarcador = false;
 
-  if (esFinDeSemanaOFestivo) {
+  if (declarado === "Emergencia") {
+    categoria = "EMERGENCIA";
+    tieneMarcador = true;
+    etiquetaPago = "🚨 PAGO EMERGENCIA (Declarado por trabajador)";
+    marcador1730Texto = "🚩 EMERGENCIA DECLARADA";
+    alertas.push(`Declarado como Emergencia por el trabajador (${nombreDia} ${r.horaInicio}–${r.horaTermino}).`);
+    if (esFinDeSemanaOFestivo) {
+      alertas.push(`Coincide además con día inhábil (${esFestivo ? "Festivo" : nombreDia}).`);
+    } else if (superaSalidaHabitual) {
+      alertas.push(`Además se extendió después de las ${txtSalidaHabitual} (+${formatearMinutos(minTerminoEfectivo - minSalidaHabitual)}).`);
+    }
+  } else if (declarado === "Horas Extras") {
+    categoria = "HORA_EXTRA";
+    tieneMarcador = true;
+    etiquetaPago = "⏰ PAGO HORA EXTRA (Declarado por trabajador)";
+    marcador1730Texto = "🚩 HORA EXTRA DECLARADA";
+    alertas.push(`Declarado como Horas Extras por el trabajador (${nombreDia} ${r.horaInicio}–${r.horaTermino}).`);
+    if (esFinDeSemanaOFestivo) {
+      categoria = "EMERGENCIA";
+      etiquetaPago = `🚨 PAGO EMERGENCIA (${esFestivo ? "Festivo" : nombreDia} + Horas Extras)`;
+      marcador1730Texto = `🚩 ${nombreDia.toUpperCase()} (EMERGENCIA)`;
+      alertas.push(`Trabajado en ${nombreDia}: corresponde tarifa Emergencia.`);
+    } else if (superaSalidaHabitual) {
+      alertas.push(`Se extendió después de las ${txtSalidaHabitual} (+${formatearMinutos(minTerminoEfectivo - minSalidaHabitual)}).`);
+    }
+  } else if (esFinDeSemanaOFestivo) {
     categoria = "EMERGENCIA";
     tieneMarcador = true;
     const motivoDia = esFestivo ? `Festivo (${nombreDia})` : nombreDia;
@@ -2031,13 +2926,7 @@ function analizarHorarioTramoSimple(r) {
       alertas.push(`Se extendió después de las ${txtSalidaHabitual} (${nombreDia}): +${formatearMinutos(minPost)} de Hora Extra vespertina.`);
     }
     if (categoria === "HORA_EXTRA") {
-      etiquetaPago = "⏰ PAGO HORA EXTRA";
-    } else if (declarado === "Emergencia") {
-      categoria = "EMERGENCIA";
-      tieneMarcador = true;
-      etiquetaPago = "🚨 PAGO EMERGENCIA (Declarado por trabajador)";
-      marcador1730Texto = "🚩 DECLARADO EMERGENCIA EN TERRENO";
-      alertas.push(`Marcado manualmente como Emergencia por el trabajador (${nombreDia} ${r.horaInicio}–${r.horaTermino}).`);
+      etiquetaPago = "⏰ PAGO HORA EXTRA (Por horario)";
     }
   }
 
@@ -2107,11 +2996,23 @@ async function cargar() {
     });
     primerCargaCompleta = true;
 
-    // Filtro interno de horario, aprobación de cliente y gestión/cobranza (exclusivos de Logística)
+    actualizarSelectorFiltroClientes(todosRecibidos);
+
+    // Filtro interno de empresa, cliente, horario, aprobación de cliente y gestión/cobranza (exclusivos de Logística)
+    const filtroEmpresa = $("filtroEmpresa") ? $("filtroEmpresa").value : "";
+    const filtroCliente = $("filtroCliente") ? $("filtroCliente").value.trim().toUpperCase() : "";
     const filtroHor = $("filtroHorario") ? $("filtroHorario").value : "";
     const filtroRec = $("filtroRecepcion") ? $("filtroRecepcion").value : "";
     const filtroGest = $("filtroGestion") ? $("filtroGestion").value : "";
     ultimosReportesCargados = todosRecibidos.filter(r => {
+      if (filtroEmpresa) {
+        const emp = (r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "JC" : "MYC";
+        if (emp !== filtroEmpresa) return false;
+      }
+      if (filtroCliente) {
+        const cliRep = String(r.cliente || "AGRICOLA SUPER").trim().toUpperCase();
+        if (cliRep !== filtroCliente) return false;
+      }
       if (filtroGest) {
         const gest = r.estadoGestion || "Pendiente";
         if (filtroGest === "SIN_COBRAR" && gest === "Cobrado") return false;
@@ -2158,7 +3059,7 @@ async function cargar() {
               nuevas: []
             };
             const matHtml = (r.materiales || []).length
-              ? `<div class="sublist"><b>Materiales:</b> ${(r.materiales || []).map(m => `${esc(m.cantidad)} ${esc(m.unidad)} ${esc(m.descripcion)}`).join(" · ")}</div>`
+              ? `<div class="sublist" style="background:#fff7ed;border:1px dashed #fdba74;color:#9a3412"><b>🔒 Repuestos / Materiales e Insumos (Uso Interno Logística):</b> ${(r.materiales || []).map(m => `${esc(m.cantidad)} ${esc(m.unidad)} ${esc(m.descripcion)}`).join(" · ")}</div>`
               : "";
             const maqHtml = (r.maquinaria || []).length
               ? `<div class="sublist"><b>Maquinaria/Equipos:</b> ${(r.maquinaria || []).map(m => `${esc(m.cantidad)} ${esc(m.unidad)} ${esc(m.descripcion)}`).join(" · ")}</div>`
@@ -2237,17 +3138,26 @@ async function cargar() {
               <h3>
                 <label style="display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer;font-size:15px">
                   <input type="checkbox" class="chk-unify" value="${esc(r.id)}" onchange="actualizarBarraUnificar()" style="width:17px;height:17px;cursor:pointer" title="Seleccionar para unificar con otros reportes">
-                  <span class="folio-tag">${esc(r.id)}</span>
+                  <span class="folio-tag" style="${(r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "background:#14332b" : ""}">${esc(r.id)}</span>
+                  ${(r.empresa === "JC" || String(r.id || "").startsWith("OT-"))
+                    ? `<span class="jc-badge">🚜 JC MAQUINARIAS${r.folioPapel ? " · Papel Nº " + esc(r.folioPapel) : ""}</span>`
+                    : `<span class="myc-badge">🛠️ MYC SPA</span>`}
+                  <span class="badge" style="background:#f1f5f9;color:#0f172a;border:1px solid #94a3b8">🤝 ${esc(r.cliente || "AGRICOLA SUPER")}</span>
                   ${badgeUnificado}
                   ${badgeAviso}
                   <span>📍 ${esc(r.lugar)}</span>
                 </label>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   ${badgeGestHtml}
+                  ${(r.tipoHorario === "Emergencia")
+                    ? `<span class="badge" style="background:#fef2f2;color:#991b1b;border:1px solid #f87171;font-weight:800">🚨 EMERGENCIA</span>`
+                    : ((r.tipoHorario === "Horas Extras")
+                      ? `<span class="badge" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;font-weight:800">⏰ HORA EXTRA</span>`
+                      : "")}
                   <span class="badge ${esc(estClass)}">${esc(r.estado)}</span>
                 </div>
               </h3>
-              <p><b>👷 Generado por:</b> ${esc(r.trabajador || "No indicado")}${integrantesTxt} · <b>Total cuadrilla:</b> ${esc(r.personas)} pers. · <b>Duración total:</b> ${hrs} hrs${r.numeroAviso ? ` · <b>🔢 N° Aviso:</b> ${esc(r.numeroAviso)}` : ""}${r.patente ? ` · <b>🚗 Patente:</b> <span style="font-family:monospace;background:#f1f5f9;padding:1px 6px;border-radius:4px;border:1px solid #cbd5e1;font-weight:700;color:#0f172a">${esc(r.patente)}</span>` : ""}${r.solicita ? ` · <b>Solicita:</b> ${esc(r.solicita)}` : ""}</p>
+              <p><b>${(r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "👷 Operador:" : "👷 Generado por:"}</b> ${esc(r.trabajador || "No indicado")}${integrantesTxt} · <b>${(r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "Horas corridas:" : "Total cuadrilla: " + esc(r.personas) + " pers. · Duración total:"}</b> ${esc(r.totalHorasJc || hrs)} hrs${r.maquinaCodigo ? ` · <b>🚜 Máquina:</b> <span style="background:#fef3c7;padding:2px 7px;border-radius:5px;border:1px solid #f59e0b;font-weight:800;color:#92400e">${esc(r.maquinaCodigo)}${r.maquinaMarcaModelo ? " (" + esc(r.maquinaMarcaModelo) + ")" : ""}${r.acopladoJc ? " + " + esc(r.acopladoJc) : ""}${r.equipoTrasladadoJc ? " → TRASLADA: " + esc(r.equipoTrasladadoJc) : ""}</span>` : ""}${r.horasHorometro ? ` · <b>⏱️ Horómetro:</b> ${esc(r.horometroInicial)} → ${esc(r.horometroFinal)} (<b>${esc(r.horasHorometro)} hrs</b>)` : ""}${r.kmRecorridos ? ` · <b>🛣️ Recorrido:</b> ${esc(r.kmInicial)} → ${esc(r.kmFinal)} (<b>${esc(r.kmRecorridos)} km</b>${r.vueltasViajes ? " · " + esc(r.vueltasViajes) + " viajes" : ""})` : ""}${r.numeroAviso ? ` · <b>🔢 N° Aviso:</b> ${esc(r.numeroAviso)}` : ""}${!r.maquinaCodigo && r.patente ? ` · <b>🚗 Patente:</b> <span style="font-family:monospace;background:#f1f5f9;padding:1px 6px;border-radius:4px;border:1px solid #cbd5e1;font-weight:700;color:#0f172a">${esc(r.patente)}</span>` : ""}${r.solicita ? ` · <b>Recepciona/Solicita:</b> ${esc(r.solicita)}` : ""}</p>
               ${gestionBarHtml}
               <p><b>📅 Fecha:</b> ${esc(r.fechaInicio)} (${esc(infoHor.nombreDia)}) al ${esc(r.fechaTermino || r.fechaInicio)} · <b>🕒 Horario:</b> ${esc(r.horaInicio)}–${esc(r.horaTermino)}</p>
               ${recCliBadge}
@@ -2322,9 +3232,15 @@ async function cargar() {
                 <div style="font-weight:700;color:#17324d;margin-bottom:8px;font-size:13.5px">✏️ Edición Completa del Reporte ${esc(r.id)}</div>
                 <div class="row">
                   <div>
-                    <label>Lugar / Plantel</label>
+                    <label>🤝 Cliente</label>
+                    <input id="editCliente-${idx}" list="clientesList" value="${esc(r.cliente || "AGRICOLA SUPER")}">
+                  </div>
+                  <div>
+                    <label>📍 Lugar / Plantel</label>
                     <input id="editLugar-${idx}" list="lugaresList" value="${esc(r.lugar || "")}">
                   </div>
+                </div>
+                <div class="row" style="margin-top:8px">
                   <div>
                     <label>Estado</label>
                     <select id="editEst-${idx}">
@@ -2363,6 +3279,7 @@ async function cargar() {
                     <label>Tipo de horario (Declarado)</label>
                     <select id="editTipoHor-${idx}">
                       <option value="Normal" ${(r.tipoHorario || "Normal") === "Normal" ? "selected" : ""}>Normal</option>
+                      <option value="Horas Extras" ${r.tipoHorario === "Horas Extras" ? "selected" : ""}>Horas Extras</option>
                       <option value="Emergencia" ${r.tipoHorario === "Emergencia" ? "selected" : ""}>Emergencia</option>
                     </select>
                   </div>
@@ -2581,6 +3498,7 @@ async function guardarEdicion(id, idx) {
   norm("editHi-" + idx);
   norm("editHt-" + idx);
   const pin = sessionStorage.getItem("adminPinTerreno") || "";
+  const cliente = $("editCliente-" + idx) ? $("editCliente-" + idx).value.trim().toUpperCase() : "AGRICOLA SUPER";
   const lugar = $("editLugar-" + idx) ? $("editLugar-" + idx).value.trim() : "";
   const estado = $("editEst-" + idx).value;
   const fechaInicio = $("editFi-" + idx) ? $("editFi-" + idx).value : "";
@@ -2624,6 +3542,7 @@ async function guardarEdicion(id, idx) {
       },
       body: JSON.stringify({
         id,
+        cliente,
         lugar,
         estado,
         fechaInicio,
@@ -2679,18 +3598,33 @@ function actualizarBarraUnificar() {
   const sel = obtenerSeleccionUnificar();
   const bar = $("unifyBar");
   const txt = $("unifyCountText");
+  const btnUnif = $("btnUnificarSel");
   if (!bar || !txt) return;
-  if (sel.length >= 2) {
+  if (sel.length >= 1) {
     bar.classList.remove("hidden");
-    txt.textContent = `🔗 ${sel.length} reportes seleccionados para unificar (${sel.join(" + ")})`;
+    txt.textContent = `☑️ ${sel.length} reporte(s) seleccionado(s) (${sel.slice(0, 6).join(", ")}${sel.length > 6 ? "..." : ""})`;
+    if (btnUnif) btnUnif.style.display = sel.length >= 2 ? "inline-block" : "none";
   } else {
     bar.classList.add("hidden");
   }
 }
 
+function seleccionarTodosVisibles() {
+  document.querySelectorAll(".chk-unify").forEach(c => { c.checked = true; });
+  actualizarBarraUnificar();
+}
+
 function limpiarSeleccionUnificar() {
   document.querySelectorAll(".chk-unify:checked").forEach(c => { c.checked = false; });
   actualizarBarraUnificar();
+}
+
+function obtenerReportesParaExportar() {
+  const selIds = obtenerSeleccionUnificar();
+  if (selIds.length > 0) {
+    return ultimosReportesCargados.filter(r => selIds.includes(r.id));
+  }
+  return ultimosReportesCargados;
 }
 
 async function unificarSeleccionados() {
@@ -2731,15 +3665,9 @@ async function unificarSeleccionados() {
 
 async function recuperarReportesPerdidos() {
   const pin = sessionStorage.getItem("adminPinTerreno") || "";
-  const advertencia = "⚠️ HERRAMIENTA DE EMERGENCIA
-
-" +
-    "Nota: Los reportes normales YA se cargan automáticamente en la lista de abajo (o usando el botón azul '🔄 ACTUALIZAR LISTA').
-
-" +
-    "Esta opción es únicamente de rescate para buscar copias en buzones de correo si se borró la base de datos.
-
-" +
+  const advertencia = "⚠️ HERRAMIENTA DE EMERGENCIA\n\n" +
+    "Nota: Los reportes normales YA se cargan automáticamente en la lista de abajo (o usando el botón azul '🔄 ACTUALIZAR LISTA').\n\n" +
+    "Esta opción es únicamente de rescate para buscar copias en buzones de correo si se borró la base de datos.\n\n" +
     "¿Deseas continuar?";
   if (!confirm(advertencia)) return;
   try {
@@ -3394,6 +4322,175 @@ function imprimirFichaReporteObjeto(r) {
   if (!r) return;
   const baseHref = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, "/");
   const hrs = calcularHorasTrabajo(r);
+  const esJc = (r.empresa === "JC") || String(r.id || "").startsWith("OT-");
+
+  if (esJc) {
+    const totalHrsJc = r.totalHorasJc || hrs;
+    const cat = String(r.maquinaCategoria || r.maquinaTipo || "").toUpperCase();
+    const isRetro = cat.includes("RETRO");
+    const isExc = !isRetro && cat.includes("EXCAV");
+    const isCam = cat.includes("CAMION") || cat.includes("CAMIÓN") || cat.includes("TOLVA") || cat.includes("ALJIBE");
+    const isTrac = !isRetro && !isExc && !isCam;
+
+    let dayIdx = -1;
+    const fParts = String(r.fechaInicio || "").split("-").map(Number);
+    if (fParts.length === 3 && !Number.isNaN(fParts[0])) {
+      dayIdx = new Date(fParts[0], fParts[1] - 1, fParts[2]).getDay();
+    }
+    const dayCell = (d, lbl) => `<td style="text-align:center;font-weight:800;background:${dayIdx === d ? "#dcfce7" : "#fff"};color:${dayIdx === d ? "#15803d" : "#1e3a8a"};width:26px">${lbl}${dayIdx === d ? " ✓" : ""}</td>`;
+
+    const rec = r.recepcionCliente && (r.recepcionCliente.firmado || r.recepcionCliente.nombre) ? r.recepcionCliente : null;
+    const recPor = (rec && rec.nombre) ? `${rec.nombre}${rec.cargo ? " (" + rec.cargo + ")" : ""}` : (r.solicita || (r.tipoOrdenJc === "TALLER" ? "J.C." : ""));
+    const recFecha = (rec && rec.fechaFirma) ? rec.fechaFirma.slice(0, 10) : (r.fechaTermino || r.fechaInicio || "");
+    const fotosHtmlJc = (r.fotos || []).length
+      ? `<div style="margin-top:18px;page-break-inside:avoid"><h3 style="font-size:13px;color:#1e3a8a;border-bottom:1px solid #93c5fd;padding-bottom:4px;text-transform:uppercase">Fotografías de Respaldo (${r.fotos.length})</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">${r.fotos.map(f => `<div><img src="${baseHref + esc(f.url).replace(/^\//, "")}" style="width:100%;max-height:240px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px"></div>`).join("")}</div></div>`
+      : "";
+
+    // Repuestos/materiales e insumos son de uso interno exclusivo de Logística (no se muestran en el PDF del cliente)
+    const matExtraJc = "";
+
+    const winJc = window.open("", "_blank");
+    winJc.document.write(`<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Orden de Trabajo ${esc(r.id)} - JC Servicios y Maquinarias SpA</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;color:#1e3a8a;margin:20px;font-size:13px}
+  .ot-sheet{border:2px solid #1e3a8a;padding:12px;max-width:820px;margin:0 auto;background:#fff}
+  table.ot{width:100%;border-collapse:collapse;margin-bottom:8px}
+  table.ot td,table.ot th{border:1.5px solid #1e3a8a;padding:6px 9px;vertical-align:middle}
+  .lbl{font-size:11px;font-weight:800;color:#1e3a8a;text-transform:uppercase;background:#f8fafc}
+  .val{font-size:14px;font-weight:700;color:#0f172a}
+  .chk-box{display:inline-block;width:15px;height:15px;border:1.5px solid #1e3a8a;text-align:center;line-height:14px;font-size:12px;font-weight:900;margin-left:6px;color:#15803d}
+  .noprint{max-width:820px;margin:0 auto 12px;text-align:right}
+  .noprint button{background:#14332b;color:#fff;border:0;padding:9px 16px;border-radius:6px;font-weight:700;cursor:pointer}
+  @media print{.noprint{display:none}body{margin:8mm}}
+</style></head><body>
+<div class="noprint">
+  <button onclick="window.print()">🖨️ Imprimir / Guardar Orden de Trabajo PDF</button>
+</div>
+<div class="ot-sheet">
+  <table class="ot">
+    <tr>
+      <td style="width:110px;text-align:center">
+        <img src="${LOGO_JC}" style="width:82px;height:82px;object-fit:contain">
+      </td>
+      <td style="text-align:center;line-height:1.35">
+        <div style="font-size:18px;font-weight:900;color:#1e3a8a">JC SERVICIOS Y MAQUINARIAS SPA</div>
+        <div style="font-size:14px;font-weight:800;color:#1e3a8a">78.095.669-0</div>
+        <div style="font-size:14px;font-weight:800;color:#1e3a8a">MOVIMIENTO DE TIERRA</div>
+        <div style="font-size:12.5px;font-weight:800;color:#1e3a8a">TELÉFONO: +569 5394 5041 - +569 6835 2481</div>
+      </td>
+      <td style="width:175px;text-align:center">
+        <div style="font-size:11.5px;font-weight:800;color:#1e3a8a">ORDEN DE TRABAJO</div>
+        <div style="font-size:21px;font-weight:900;color:#15803d;font-family:monospace;margin-top:4px">Nº ${esc(r.id)}</div>
+        ${r.folioPapel ? `<div style="font-size:11.5px;font-weight:800;color:#15803d;margin-top:2px">Talonario Nº ${esc(r.folioPapel)}</div>` : ""}
+        ${r.numeroAviso ? `<div style="font-size:11px;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:4px;margin-top:4px;padding:1px 4px">Aviso: ${esc(r.numeroAviso)}</div>` : ""}
+      </td>
+    </tr>
+  </table>
+
+  <table class="ot">
+    <tr>
+      <td class="lbl" style="width:70px">FECHA:</td>
+      <td class="val" style="width:210px">${esc(r.fechaInicio)}</td>
+      <td class="lbl" style="width:55px;text-align:center">DÍA</td>
+      ${dayCell(1, "L")}
+      ${dayCell(2, "M")}
+      ${dayCell(3, "M")}
+      ${dayCell(4, "J")}
+      ${dayCell(5, "V")}
+      ${dayCell(6, "S")}
+      ${dayCell(0, "D")}
+    </tr>
+  </table>
+
+  <table class="ot">
+    <tr>
+      <td class="lbl" style="width:140px">MÁQUINA PATENTE:</td>
+      <td class="val">${esc(r.maquinaCodigo || r.patente || "—")}${r.maquinaMarcaModelo ? ` <span style="font-size:12.5px;color:#475569">(${esc(r.maquinaMarcaModelo)})</span>` : ""}${r.acopladoJc ? ` <span style="color:#15803d;font-weight:900">+ ${esc(r.acopladoJc)}</span>` : ""}${r.equipoTrasladadoJc ? `<br><span style="font-size:12px;color:#0f766e;font-weight:800">🔗 TRASLADA: ${esc(r.equipoTrasladadoJc)}</span>` : ""}</td>
+      <td style="width:220px;font-size:11px;font-weight:800;line-height:1.6">
+        <div style="display:flex;justify-content:space-between"><span>RETROEXCAVADORA</span><span class="chk-box">${isRetro ? "✓" : "&nbsp;"}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>EXCAVADORA</span><span class="chk-box">${isExc ? "✓" : "&nbsp;"}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>CAMIÓN</span><span class="chk-box">${isCam ? "✓" : "&nbsp;"}</span></div>
+        <div style="display:flex;justify-content:space-between"><span>TRACTOR / OTRO</span><span class="chk-box">${isTrac ? "✓" : "&nbsp;"}</span></div>
+      </td>
+    </tr>
+    <tr>
+      <td class="lbl">CLIENTE:</td>
+      <td class="val">${esc(r.cliente || "AGRICOLA SUPER")}</td>
+      <td style="font-size:11.5px"><b>LUGAR / PLANTEL:</b><br><span style="font-size:13px;font-weight:800;color:#0f172a">${esc(r.lugar || "—")}</span></td>
+    </tr>
+    <tr>
+      <td class="lbl">NOMBRE OPERADOR:</td>
+      <td class="val" colspan="2">${esc(r.trabajador || "—")}</td>
+    </tr>
+  </table>
+
+  <table class="ot">
+    <tr>
+      <td colspan="6" class="lbl">HORAS DE TRABAJO (HORAS CORRIDAS)</td>
+    </tr>
+    <tr>
+      <td class="lbl" style="width:110px">HORA INICIO</td>
+      <td class="val" style="text-align:center;width:110px">${esc(r.horaInicio)}</td>
+      <td class="lbl" style="width:110px">HORA TÉRMINO</td>
+      <td class="val" style="text-align:center;width:110px">${esc(r.horaTermino)}</td>
+      <td class="lbl" style="width:110px">TOTAL, HORAS</td>
+      <td class="val" style="text-align:center;font-size:16px;color:#15803d">${esc(totalHrsJc)}</td>
+    </tr>
+    ${(r.horometroInicial || r.horometroFinal || r.horasHorometro) ? `
+    <tr>
+      <td class="lbl">HORÓMETRO INI.</td>
+      <td class="val" style="text-align:center">${esc(r.horometroInicial || "—")}</td>
+      <td class="lbl">HORÓMETRO FIN.</td>
+      <td class="val" style="text-align:center">${esc(r.horometroFinal || "—")}</td>
+      <td class="lbl">TOTAL HORÓMETRO</td>
+      <td class="val" style="text-align:center;color:#0f766e">${esc(r.horasHorometro || "—")} hrs</td>
+    </tr>` : ""}
+    ${(r.kmInicial || r.kmFinal || r.kmRecorridos) ? `
+    <tr>
+      <td class="lbl">KM INICIAL</td>
+      <td class="val" style="text-align:center">${esc(r.kmInicial || "—")}</td>
+      <td class="lbl">KM FINAL</td>
+      <td class="val" style="text-align:center">${esc(r.kmFinal || "—")}</td>
+      <td class="lbl">TOTAL KM${r.vueltasViajes ? " / VIAJES" : ""}</td>
+      <td class="val" style="text-align:center;color:#1d4ed8">${esc(r.kmRecorridos || "0")} km${r.vueltasViajes ? " (" + esc(r.vueltasViajes) + " v.)" : ""}</td>
+    </tr>` : ""}
+  </table>
+
+  <table class="ot">
+    <tr>
+      <td class="lbl">DETALLE DE TRABAJO REALIZADO</td>
+    </tr>
+    <tr>
+      <td class="val" style="min-height:130px;height:130px;vertical-align:top;white-space:pre-wrap;line-height:1.5;padding:10px">${esc((r.trabajo || "") + matExtraJc)}</td>
+    </tr>
+  </table>
+
+  <table class="ot" style="margin-bottom:0">
+    <tr>
+      <td class="lbl" style="width:140px">RECEPCIONADO POR:</td>
+      <td class="val" colspan="3">${esc(recPor)}${rec && rec.observacion ? ` <span style="font-size:12px;color:#475569">— "${esc(rec.observacion)}"</span>` : ""}</td>
+    </tr>
+    <tr>
+      <td class="lbl">FECHA:</td>
+      <td class="val" colspan="3">${esc(recFecha)}</td>
+    </tr>
+    <tr>
+      <td class="lbl" style="height:68px">FIRMA</td>
+      <td style="width:42%;text-align:center;vertical-align:middle">
+        ${rec && rec.firmaDataUrl ? `<img src="${rec.firmaDataUrl}" style="max-height:60px;max-width:210px;object-fit:contain">` : "&nbsp;"}
+      </td>
+      <td class="lbl" style="width:90px">TIMBRE</td>
+      <td style="width:30%">&nbsp;</td>
+    </tr>
+  </table>
+  ${fotosHtmlJc}
+</div>
+</body></html>`);
+    winJc.document.close();
+    return;
+  }
 
   const matRows = (r.materiales || []).length
     ? (r.materiales || []).map(m => `<tr><td>${esc(m.cantidad)}</td><td>${esc(m.unidad)}</td><td>${esc(m.descripcion)}</td></tr>`).join("")
@@ -3494,7 +4591,7 @@ function imprimirFichaReporteObjeto(r) {
 </div>
 <table class="meta">
   <tr>
-    <th>Cliente</th><td><b>AGRICOLA SUPER LTDA</b></td>
+    <th>Cliente</th><td><b>${esc(r.cliente || "AGRICOLA SUPER")}</b></td>
     <th>N° Aviso / Solicita</th><td>${r.numeroAviso ? `<b>Aviso N° ${esc(r.numeroAviso)}</b> · ` : ""}${esc(r.solicita || "—")}</td>
   </tr>
   <tr>
@@ -3514,10 +4611,7 @@ function imprimirFichaReporteObjeto(r) {
   <h3>Descripción del Trabajo Realizado</h3>
   <div class="box">${esc(r.trabajo)}</div>
 </div>
-<div class="sec">
-  <h3>Materiales Utilizados</h3>
-  <table class="list"><thead><tr><th style="width:90px">Cantidad</th><th style="width:110px">Unidad</th><th>Descripción</th></tr></thead><tbody>${matRows}</tbody></table>
-</div>
+
 <div class="sec">
   <h3>Maquinaria y Equipos</h3>
   <table class="list"><thead><tr><th style="width:90px">Cantidad</th><th style="width:110px">Unidad</th><th>Descripción</th></tr></thead><tbody>${maqRows}</tbody></table>
@@ -3671,11 +4765,11 @@ function construirHojaCotizacionMYC(r) {
 
   const rows = [
     [],
-    [null, { v: "INVERSIONES Y MANTENIMIENTO MYC SPA", s: 1 }, { v: "RUT: 77.547.271-5 | Hijuela 3b lote 370, Llavería, Las Cabras", s: 6 }, null, null, null, null],
+    [null, { v: ((r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "JC SERVICIOS Y MAQUINARIAS SPA" : "INVERSIONES Y MANTENIMIENTO MYC SPA"), s: 1 }, { v: ((r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "RUT: 78.095.669-0 | Movimiento de Tierra | Tel: +569 5394 5041" : "RUT: 77.547.271-5 | Hijuela 3b lote 370, Llavería, Las Cabras"), s: 6 }, null, null, null, null],
     [null, { v: "Giro: Terminación y acabado de Edificios", s: 3 }, { v: `Ejecutado en terreno por: ${r.trabajador || "No indicado"} (${hrs} hrs / ${pers} pers.)`, s: 3 }, null, null, null, null],
     [],
     [null, { v: "COTIZACION N°", s: 6 }, { v: r.id || "", s: 3 }, null, { v: "ESTADO REPORTE:", s: 6 }, { v: r.estado || "", s: 3 }, null],
-    [null, { v: "CLIENTE:", s: 6 }, { v: "AGRICOLA SUPER LTDA", s: 3 }, null, { v: "N° AVISO CLIENTE:", s: 6 }, { v: r.numeroAviso || "—", s: 3 }, null],
+    [null, { v: "CLIENTE:", s: 6 }, { v: (r.cliente || "AGRICOLA SUPER").toUpperCase(), s: 3 }, null, { v: "N° AVISO CLIENTE:", s: 6 }, { v: r.numeroAviso || "—", s: 3 }, null],
     [null, { v: "LUGAR:", s: 6 }, { v: (r.lugar || "").toUpperCase(), s: 3 }, null, null, null, null],
     [null, { v: "FECHA:", s: 6 }, { v: r.fechaInicio || "", s: 3 }, null, { v: "HORARIO:", s: 6 }, { v: `${r.horaInicio || ""} a ${r.horaTermino || ""}`, s: 3 }, null],
     [null, { v: "SOLICITA:", s: 6 }, { v: (r.solicita || "").toUpperCase(), s: 3 }, null, null, null, null],
@@ -3926,7 +5020,9 @@ function generarDescargaXlsx(reportes, nombreArchivo) {
       [],
       [
         { v: "Folio", s: 1 },
-        { v: "Patente Vehículo", s: 1 },
+        { v: "Empresa", s: 1 },
+        { v: "Cliente", s: 1 },
+        { v: "Máquina / Patente", s: 1 },
         { v: "Estado Gestión / Cobro", s: 1 },
         { v: "N° Aviso Cliente", s: 1 },
         { v: "Fecha Inicio", s: 1 },
@@ -3955,9 +5051,12 @@ function generarDescargaXlsx(reportes, nombreArchivo) {
       const infoHor = analizarHorarioLogistica(r);
       const mat = (r.materiales || []).map(m => `${m.cantidad} ${m.unidad} ${m.descripcion}`).join(" | ");
       const maq = (r.maquinaria || []).map(m => `${m.cantidad} ${m.unidad} ${m.descripcion}`).join(" | ");
+      const esJcRep = (r.empresa === "JC" || String(r.id || "").startsWith("OT-"));
       resRows.push([
         { v: r.id || "", s: 6 },
-        { v: r.patente || "—", s: 3 },
+        { v: esJcRep ? "JC MAQUINARIAS" : "MYC SPA", s: 3 },
+        { v: r.cliente || "AGRICOLA SUPER", s: 3 },
+        { v: r.maquinaCodigo || r.patente || "—", s: 3 },
         { v: r.estadoGestion || "Pendiente", s: 3 },
         { v: r.numeroAviso || "—", s: 3 },
         { v: r.fechaInicio || "", s: 3 },
@@ -4102,46 +5201,294 @@ function generarDescargaXlsx(reportes, nombreArchivo) {
 }
 
 function exportarExcelValorizacion() {
-  if (!ultimosReportesCargados.length) {
-    alert("No hay reportes en pantalla para exportar.");
+  const listaExportar = obtenerReportesParaExportar();
+  if (!listaExportar.length) {
+    alert("No hay reportes seleccionados ni en pantalla para exportar.");
     return;
   }
+  const filtroCli = ($("filtroCliente") && $("filtroCliente").value) ? $("filtroCliente").value.replace(/[^a-zA-Z0-9_-]/g, "_") + "_" : "";
+  const filtroEmp = ($("filtroEmpresa") && $("filtroEmpresa").value) ? $("filtroEmpresa").value + "_" : "";
   generarDescargaXlsx(
-    ultimosReportesCargados,
-    `Cotizaciones_MYC_Terreno_${new Date().toISOString().slice(0, 10)}.xlsx`
+    listaExportar,
+    `Reportes_${filtroEmp}${filtroCli}${new Date().toISOString().slice(0, 10)}.xlsx`
   );
+}
+
+function exportarPdfSeleccionOFiltrados() {
+  const listaExportar = obtenerReportesParaExportar();
+  if (!listaExportar.length) {
+    alert("No hay reportes seleccionados ni en pantalla para exportar a PDF.");
+    return;
+  }
+  if (listaExportar.length === 1) {
+    imprimirFichaReporteObjeto(listaExportar[0]);
+    return;
+  }
+  const baseHref = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, "/");
+  const filtroCli = ($("filtroCliente") && $("filtroCliente").value) ? $("filtroCliente").value : "Todos los clientes";
+
+  const bloquesHtml = listaExportar.map((r, index) => {
+    const hrs = calcularHorasTrabajo(r);
+    const esJc = (r.empresa === "JC") || String(r.id || "").startsWith("OT-");
+    const rec = r.recepcionCliente && (r.recepcionCliente.firmado || r.recepcionCliente.nombre) ? r.recepcionCliente : null;
+    const pageBreak = index < listaExportar.length - 1 ? "page-break-after:always;margin-bottom:28px;" : "";
+
+    if (esJc) {
+      const totalHrsJc = r.totalHorasJc || hrs;
+      const cat = String(r.maquinaCategoria || r.maquinaTipo || "").toUpperCase();
+      const isRetro = cat.includes("RETRO");
+      const isExc = !isRetro && cat.includes("EXCAV");
+      const isCam = cat.includes("CAMION") || cat.includes("CAMIÓN") || cat.includes("TOLVA") || cat.includes("ALJIBE");
+      const isTrac = !isRetro && !isExc && !isCam;
+      let dayIdx = -1;
+      const fParts = String(r.fechaInicio || "").split("-").map(Number);
+      if (fParts.length === 3 && !Number.isNaN(fParts[0])) {
+        dayIdx = new Date(fParts[0], fParts[1] - 1, fParts[2]).getDay();
+      }
+      const dayCell = (d, lbl) => `<td style="text-align:center;font-weight:800;background:${dayIdx === d ? "#dcfce7" : "#fff"};color:${dayIdx === d ? "#15803d" : "#1e3a8a"};width:26px">${lbl}${dayIdx === d ? " ✓" : ""}</td>`;
+      const recPor = (rec && rec.nombre) ? `${rec.nombre}${rec.cargo ? " (" + rec.cargo + ")" : ""}` : (r.solicita || (r.tipoOrdenJc === "TALLER" ? "J.C." : ""));
+      const recFecha = (rec && rec.fechaFirma) ? rec.fechaFirma.slice(0, 10) : (r.fechaTermino || r.fechaInicio || "");
+      const fotosHtmlJc = (r.fotos || []).length
+        ? `<div style="margin-top:14px;page-break-inside:avoid"><h4 style="margin:0 0 6px;font-size:12px;color:#1e3a8a;border-bottom:1px solid #93c5fd;padding-bottom:3px;text-transform:uppercase">Fotografías de Respaldo (${r.fotos.length})</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${r.fotos.map(f => `<div><img src="${baseHref + esc(f.url).replace(/^\//, "")}" style="width:100%;max-height:200px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px"></div>`).join("")}</div></div>`
+        : "";
+
+      return `<div class="ot-sheet" style="${pageBreak}">
+        <table class="ot">
+          <tr>
+            <td style="width:100px;text-align:center"><img src="${LOGO_JC}" style="width:76px;height:76px;object-fit:contain"></td>
+            <td style="text-align:center;line-height:1.3">
+              <div style="font-size:17px;font-weight:900;color:#1e3a8a">JC SERVICIOS Y MAQUINARIAS SPA</div>
+              <div style="font-size:13px;font-weight:800;color:#1e3a8a">78.095.669-0 · MOVIMIENTO DE TIERRA</div>
+              <div style="font-size:12px;font-weight:800;color:#1e3a8a">TELÉFONO: +569 5394 5041 - +569 6835 2481</div>
+            </td>
+            <td style="width:165px;text-align:center">
+              <div style="font-size:11px;font-weight:800;color:#1e3a8a">ORDEN DE TRABAJO</div>
+              <div style="font-size:20px;font-weight:900;color:#15803d;font-family:monospace;margin-top:3px">Nº ${esc(r.id)}</div>
+              ${r.folioPapel ? `<div style="font-size:11px;font-weight:800;color:#15803d">Talonario Nº ${esc(r.folioPapel)}</div>` : ""}
+              ${r.numeroAviso ? `<div style="font-size:11px;font-weight:800;color:#92400e;background:#fef3c7;border:1px solid #f59e0b;border-radius:4px;margin-top:3px">Aviso: ${esc(r.numeroAviso)}</div>` : ""}
+            </td>
+          </tr>
+        </table>
+        <table class="ot">
+          <tr>
+            <td class="lbl" style="width:70px">FECHA:</td>
+            <td class="val" style="width:200px">${esc(r.fechaInicio)}</td>
+            <td class="lbl" style="width:50px;text-align:center">DÍA</td>
+            ${dayCell(1, "L")}${dayCell(2, "M")}${dayCell(3, "M")}${dayCell(4, "J")}${dayCell(5, "V")}${dayCell(6, "S")}${dayCell(0, "D")}
+          </tr>
+        </table>
+        <table class="ot">
+          <tr>
+            <td class="lbl" style="width:140px">MÁQUINA PATENTE:</td>
+            <td class="val">${esc(r.maquinaCodigo || r.patente || "—")}${r.maquinaMarcaModelo ? ` <span style="font-size:12px;color:#475569">(${esc(r.maquinaMarcaModelo)})</span>` : ""}${r.acopladoJc ? ` <span style="color:#15803d;font-weight:900">+ ${esc(r.acopladoJc)}</span>` : ""}${r.equipoTrasladadoJc ? `<br><span style="font-size:11.5px;color:#0f766e;font-weight:800">🔗 TRASLADA: ${esc(r.equipoTrasladadoJc)}</span>` : ""}</td>
+            <td style="width:210px;font-size:11px;font-weight:800;line-height:1.5">
+              <div style="display:flex;justify-content:space-between"><span>RETROEXCAVADORA</span><span class="chk-box">${isRetro ? "✓" : "&nbsp;"}</span></div>
+              <div style="display:flex;justify-content:space-between"><span>EXCAVADORA</span><span class="chk-box">${isExc ? "✓" : "&nbsp;"}</span></div>
+              <div style="display:flex;justify-content:space-between"><span>CAMIÓN</span><span class="chk-box">${isCam ? "✓" : "&nbsp;"}</span></div>
+              <div style="display:flex;justify-content:space-between"><span>TRACTOR / OTRO</span><span class="chk-box">${isTrac ? "✓" : "&nbsp;"}</span></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="lbl">CLIENTE:</td>
+            <td class="val">${esc(r.cliente || "AGRICOLA SUPER")}</td>
+            <td style="font-size:11.5px"><b>LUGAR / PLANTEL:</b><br><span style="font-size:13px;font-weight:800;color:#0f172a">${esc(r.lugar || "—")}</span></td>
+          </tr>
+          <tr>
+            <td class="lbl">NOMBRE OPERADOR:</td>
+            <td class="val" colspan="2">${esc(r.trabajador || "—")}</td>
+          </tr>
+        </table>
+        <table class="ot">
+          <tr><td colspan="6" class="lbl">HORAS DE TRABAJO (HORAS CORRIDAS)</td></tr>
+          <tr>
+            <td class="lbl" style="width:110px">HORA INICIO</td>
+            <td class="val" style="text-align:center">${esc(r.horaInicio)}</td>
+            <td class="lbl" style="width:110px">HORA TÉRMINO</td>
+            <td class="val" style="text-align:center">${esc(r.horaTermino)}</td>
+            <td class="lbl" style="width:110px">TOTAL, HORAS</td>
+            <td class="val" style="text-align:center;font-size:15px;color:#15803d">${esc(totalHrsJc)}</td>
+          </tr>
+          ${(r.horometroInicial || r.horometroFinal || r.horasHorometro) ? `
+          <tr>
+            <td class="lbl">HORÓMETRO INI.</td><td class="val" style="text-align:center">${esc(r.horometroInicial || "—")}</td>
+            <td class="lbl">HORÓMETRO FIN.</td><td class="val" style="text-align:center">${esc(r.horometroFinal || "—")}</td>
+            <td class="lbl">TOTAL HORÓMETRO</td><td class="val" style="text-align:center;color:#0f766e">${esc(r.horasHorometro || "—")} hrs</td>
+          </tr>` : ""}
+          ${(r.kmInicial || r.kmFinal || r.kmRecorridos) ? `
+          <tr>
+            <td class="lbl">KM INICIAL</td><td class="val" style="text-align:center">${esc(r.kmInicial || "—")}</td>
+            <td class="lbl">KM FINAL</td><td class="val" style="text-align:center">${esc(r.kmFinal || "—")}</td>
+            <td class="lbl">TOTAL KM</td><td class="val" style="text-align:center;color:#1d4ed8">${esc(r.kmRecorridos || "0")} km${r.vueltasViajes ? " (" + esc(r.vueltasViajes) + " v.)" : ""}</td>
+          </tr>` : ""}
+        </table>
+        <table class="ot">
+          <tr><td class="lbl">DETALLE DE TRABAJO REALIZADO</td></tr>
+          <tr><td class="val" style="min-height:110px;height:110px;vertical-align:top;white-space:pre-wrap;line-height:1.45;padding:9px">${esc(r.trabajo || "")}</td></tr>
+        </table>
+        <table class="ot" style="margin-bottom:0">
+          <tr><td class="lbl" style="width:140px">RECEPCIONADO POR:</td><td class="val" colspan="3">${esc(recPor)}</td></tr>
+          <tr><td class="lbl">FECHA:</td><td class="val" colspan="3">${esc(recFecha)}</td></tr>
+          <tr>
+            <td class="lbl" style="height:60px">FIRMA</td>
+            <td style="width:42%;text-align:center">${rec && rec.firmaDataUrl ? `<img src="${rec.firmaDataUrl}" style="max-height:55px;max-width:200px;object-fit:contain">` : "&nbsp;"}</td>
+            <td class="lbl" style="width:90px">TIMBRE</td><td style="width:30%">&nbsp;</td>
+          </tr>
+        </table>
+        ${fotosHtmlJc}
+      </div>`;
+    } else {
+      const integrantesPdf = Array.isArray(r.integrantes) && r.integrantes.length
+        ? `<br><span style="font-size:11.5px;color:#334155"><b>Integrantes cuadrilla:</b> ${esc(r.integrantes.join(", "))}</span>`
+        : "";
+      const maqRows = (r.maquinaria || []).length
+        ? (r.maquinaria || []).map(m => `<tr><td>${esc(m.cantidad)}</td><td>${esc(m.unidad)}</td><td>${esc(m.descripcion)}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="color:#64748b">Sin maquinaria/equipos registrados</td></tr>`;
+      const fotosHtmlMyc = (r.fotos || []).length
+        ? `<div class="sec"><h3>Fotografías de Respaldo (${r.fotos.length})</h3><div class="pgrid">${r.fotos.map(f => `<div class="pitem"><img src="${baseHref + esc(f.url).replace(/^\//, "")}"></div>`).join("")}</div></div>`
+        : "";
+      const recMycHtml = rec
+        ? `<div class="sec" style="margin-top:16px;page-break-inside:avoid">
+            <h3>Acta de Recepción Conforme del Cliente</h3>
+            <table class="meta" style="margin-bottom:0">
+              <tr><th>Recibido por</th><td><b>${esc(rec.nombre || "—")}</b>${rec.cargo ? ` (${esc(rec.cargo)})` : ""}</td><th>Estado Recepción</th><td><b>${esc(rec.estado || "Recibido Conforme")}</b></td></tr>
+              <tr><th>Observaciones</th><td>${esc(rec.observacion || "Sin observaciones")}</td><th>Firma Cliente</th><td style="text-align:center;background:#fff">${rec.firmaDataUrl ? `<img src="${rec.firmaDataUrl}" style="max-height:60px;max-width:200px;object-fit:contain">` : `<div style="height:45px"></div>`}</td></tr>
+            </table>
+          </div>`
+        : `<div class="sec" style="margin-top:16px;page-break-inside:avoid">
+            <h3>Recepción Conforme del Trabajo (Cliente / Mandante)</h3>
+            <table class="meta" style="margin-bottom:0">
+              <tr><th>Nombre Receptor</th><td style="width:35%">${esc(r.solicita || "")}&nbsp;</td><th>Fecha Recepción</th><td>&nbsp;</td></tr>
+              <tr><th>Observaciones</th><td style="height:48px">&nbsp;</td><th>Firma y Timbre</th><td style="height:48px">&nbsp;</td></tr>
+            </table>
+          </div>`;
+
+      return `<div class="myc-sheet" style="${pageBreak}">
+        <div class="hdr">
+          <div class="brand">
+            <img src="${LOGO_MYC}">
+            <div>
+              <h1>INVERSIONES Y MANTENIMIENTO MYC SPA</h1>
+              <p>RUT: 77.547.271-5 · Hijuela 3b lote 370, Llavería, Las Cabras<br>Giro: Terminación y acabado de Edificios</p>
+            </div>
+          </div>
+          <div class="folio">
+            <b>FOLIO ${esc(r.id)}</b>
+            ${r.numeroAviso ? `<span style="display:inline-block;margin:2px 0;padding:2px 8px;background:#fef3c7;border:1px solid #f59e0b;border-radius:4px;font-weight:800;color:#92400e">N° AVISO: ${esc(r.numeroAviso)}</span><br>` : ""}
+            Estado: ${esc(r.estado)}
+          </div>
+        </div>
+        <table class="meta">
+          <tr><th>Cliente</th><td><b>${esc(r.cliente || "AGRICOLA SUPER")}</b></td><th>N° Aviso / Solicita</th><td>${r.numeroAviso ? `<b>Aviso N° ${esc(r.numeroAviso)}</b> · ` : ""}${esc(r.solicita || "—")}</td></tr>
+          <tr><th>Lugar / Plantel</th><td><b>${esc(r.lugar)}</b></td><th>Cuadrilla MYC</th><td><b>${esc(r.trabajador || "No indicado")}</b>${integrantesPdf}</td></tr>
+          <tr><th>Fecha Inicio</th><td>${esc(r.fechaInicio)} (${esc(r.horaInicio)} hrs)</td><th>Fecha Término</th><td>${esc(r.fechaTermino || r.fechaInicio)} (${esc(r.horaTermino)} hrs)</td></tr>
+          <tr><th>Personas Cuadrilla</th><td>${esc(r.personas)} persona(s) (${hrs} hrs trabajadas) · <b>${Math.round(hrs * Number(r.personas || 1) * 100) / 100} HH</b></td><th>Tipo Trabajo / Patente</th><td><b>${esc(r.tipoHorario || "Normal")}</b>${r.patente ? ` · 🚗 <b style="color:#17324d">${esc(r.patente)}</b>` : ""}</td></tr>
+        </table>
+        <div class="sec"><h3>Descripción del Trabajo Realizado</h3><div class="box">${esc(r.trabajo)}</div></div>
+        <div class="sec"><h3>Maquinaria y Equipos</h3><table class="list"><thead><tr><th style="width:90px">Cantidad</th><th style="width:110px">Unidad</th><th>Descripción</th></tr></thead><tbody>${maqRows}</tbody></table></div>
+        ${fotosHtmlMyc}
+        ${recMycHtml}
+      </div>`;
+    }
+  }).join("");
+
+  const win = window.open("", "_blank");
+  win.document.write(`<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Exportación PDF (${listaExportar.length} Reportes) - ${esc(filtroCli)}</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;color:#1f2937;margin:20px;font-size:13px}
+  .noprint{max-width:840px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center;background:#1e293b;color:#fff;padding:12px 16px;border-radius:10px}
+  .noprint button{background:#10b981;color:#fff;border:0;padding:10px 18px;border-radius:7px;font-weight:800;cursor:pointer;font-size:13.5px}
+  .ot-sheet{border:2px solid #1e3a8a;padding:12px;max-width:820px;margin:0 auto;background:#fff;color:#1e3a8a}
+  table.ot{width:100%;border-collapse:collapse;margin-bottom:7px}
+  table.ot td,table.ot th{border:1.5px solid #1e3a8a;padding:5px 8px;vertical-align:middle}
+  .lbl{font-size:10.5px;font-weight:800;color:#1e3a8a;text-transform:uppercase;background:#f8fafc}
+  .val{font-size:13.5px;font-weight:700;color:#0f172a}
+  .chk-box{display:inline-block;width:14px;height:14px;border:1.5px solid #1e3a8a;text-align:center;line-height:13px;font-size:11.5px;font-weight:900;margin-left:6px;color:#15803d}
+  .myc-sheet{max-width:820px;margin:0 auto;background:#fff}
+  .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #17324d;padding-bottom:10px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand img{width:64px;height:64px;object-fit:contain}
+  .brand h1{margin:0;color:#17324d;font-size:18px}
+  .brand p{margin:2px 0 0;color:#475569;font-size:11px;line-height:1.35}
+  .folio{text-align:right;font-size:12px}
+  .folio b{font-size:17px;color:#17324d;display:block}
+  table.meta{width:100%;border-collapse:collapse;margin-bottom:14px}
+  table.meta td,table.meta th{border:1px solid #cbd5e1;padding:7px 9px;text-align:left}
+  table.meta th{background:#f1f5f9;width:18%;font-size:11.5px;text-transform:uppercase;color:#334155}
+  .sec{margin-bottom:14px}
+  .sec h3{margin:0 0 5px;font-size:13.5px;color:#17324d;border-bottom:1px solid #e2e8f0;padding-bottom:3px;text-transform:uppercase}
+  .box{border:1px solid #cbd5e1;border-radius:6px;padding:9px 11px;background:#f8fafc;white-space:pre-wrap;line-height:1.45}
+  table.list{width:100%;border-collapse:collapse}
+  table.list th,table.list td{border:1px solid #cbd5e1;padding:5px 8px;text-align:left;font-size:12px}
+  table.list th{background:#f1f5f9}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .pitem img{width:100%;max-height:220px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
+  @media print{.noprint{display:none}body{margin:8mm}}
+</style></head><body>
+<div class="noprint">
+  <div>
+    <b>📄 Vista de Exportación PDF (${listaExportar.length} reportes incluidos)</b>
+    <div style="font-size:12px;opacity:.85">Cliente / Filtro: ${esc(filtroCli)} · Cada reporte se imprime en su propia hoja.</div>
+  </div>
+  <button onclick="window.print()">🖨️ Imprimir / Guardar Todo en PDF</button>
+</div>
+${bloquesHtml}
+</body></html>`);
+  win.document.close();
 }
 
 function generarCotizacionDesdeReporte(idx) {
   const r = ultimosReportesCargados[idx];
   if (!r) return;
 
+  const esJc = (r.empresa === "JC") || String(r.id || "").startsWith("OT-");
   const aviso = String(r.numeroAviso || (r.recepcionCliente && r.recepcionCliente.numeroAviso) || '').trim();
   const lugar = String(r.lugar || '').trim();
   const solicita = String(r.solicita || (r.recepcionCliente && (r.recepcionCliente.destinatarioNombre || r.recepcionCliente.nombre)) || '').trim();
   const trabajo = String(r.trabajo || '').trim();
   const fecha = String(r.fechaInicio || r.fecha || '').slice(0, 10);
   const folio = String(r.id || '').trim();
-  const horas = typeof calcularHorasTrabajo === 'function' ? calcularHorasTrabajo(r) : 0;
-  const personas = (r.integrantes && r.integrantes.length) ? (r.integrantes.length + 1) : 2;
+  const horasCalc = typeof calcularHorasTrabajo === 'function' ? calcularHorasTrabajo(r) : 0;
+  const horas = esJc ? (parseFloat(r.totalHorasJc) || horasCalc) : horasCalc;
+  const personas = esJc ? 1 : ((r.integrantes && r.integrantes.length) ? (r.integrantes.length + 1) : 2);
 
-  const matList = (r.materiales || []).map(m => ({
-    descripcion: m.descripcion || m.nombre || '',
-    unidad: m.unidad || 'UN',
-    cantidad: m.cantidad || 1
-  }));
+  const matList = [];
+  if (esJc && r.maquinaCodigo) {
+    const hrsMaq = parseFloat(r.horasHorometro) > 0 ? parseFloat(r.horasHorometro) : (horas || 1);
+    matList.push({
+      descripcion: `${r.maquinaCodigo}${r.maquinaMarcaModelo ? " (" + r.maquinaMarcaModelo + ")" : ""}${r.acopladoJc ? " + " + r.acopladoJc : ""}${r.equipoTrasladadoJc ? " (TRASLADA: " + r.equipoTrasladadoJc + ")" : ""} - OPERADOR ${r.trabajador || ""}`.trim(),
+      unidad: "HRS",
+      cantidad: hrsMaq
+    });
+    if (parseFloat(r.kmRecorridos) > 0) {
+      matList.push({
+        descripcion: `KILÓMETROS RECORRIDOS ${r.maquinaCodigo}${r.vueltasViajes ? " (" + r.vueltasViajes + " VIAJES)" : ""}`,
+        unidad: "KM",
+        cantidad: parseFloat(r.kmRecorridos)
+      });
+    }
+  }
+  (r.materiales || []).forEach(m => {
+    matList.push({
+      descripcion: m.descripcion || m.nombre || '',
+      unidad: m.unidad || 'UN',
+      cantidad: m.cantidad || 1
+    });
+  });
 
   const params = new URLSearchParams();
   params.set('from_report', '1');
   params.set('folio', folio);
+  params.set('empresa', esJc ? 'JC SERVICIOS Y MAQUINARIAS SPA' : 'INVERSIONES Y MANTENIMIENTO MYC SPA');
   params.set('tipo', aviso ? 'COTALKER_BIOCORNECHE' : 'NORMAL');
-  params.set('cliente', 'AGRICOLA SUPER');
+  params.set('cliente', String(r.cliente || 'AGRICOLA SUPER').trim());
   params.set('lugar', lugar);
   params.set('solicita', solicita);
   if (aviso) params.set('aviso', aviso);
   if (fecha) params.set('fecha', fecha);
   if (trabajo) params.set('trabajo', trabajo);
-  if (horas > 0) params.set('horas', String(horas));
+  if (!esJc && horas > 0) params.set('horas', String(horas));
   params.set('personas', String(personas));
   if (matList.length > 0) {
     params.set('materiales', JSON.stringify(matList));

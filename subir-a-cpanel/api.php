@@ -17,6 +17,9 @@ $dbFile = $dataDir . DIRECTORY_SEPARATOR . 'reportes.json';
 $notifyConfigFile = $dataDir . DIRECTORY_SEPARATOR . 'notificaciones.json';
 $workersFile = $dataDir . DIRECTORY_SEPARATOR . 'trabajadores.json';
 $lugaresFile = $dataDir . DIRECTORY_SEPARATOR . 'lugares.json';
+$operadoresJcFile = $dataDir . DIRECTORY_SEPARATOR . 'operadores_jc.json';
+$maquinariasJcFile = $dataDir . DIRECTORY_SEPARATOR . 'maquinarias_jc.json';
+$clientesFile = $dataDir . DIRECTORY_SEPARATOR . 'clientes.json';
 
 if (!is_dir($dataDir)) {
     mkdir($dataDir, 0755, true);
@@ -141,6 +144,124 @@ function registerNewWorkers(string $workersFile, array $defaultWorkersCatalog, a
     }
     if ($changed) {
         @file_put_contents($workersFile, json_encode(array_values($current), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+    }
+    return $current;
+}
+
+$defaultOperadoresJcCatalog = [
+    'JUAN PINTO',
+    'ISAIAS NUÑEZ',
+    'LUIS HERRERA',
+    'CAMILO QUINTANILLA',
+    'MARIO FLORES',
+    'GUILLERMO FLORES',
+    'JOSE FERNANDEZ',
+    'GONZALO HUERTA',
+    'NICOLAS PINO'
+];
+
+$defaultMaquinariasJcCatalog = [
+    ['codigo' => 'CAMION - JZCR43', 'tipo' => 'CAMION', 'categoria' => 'CAMION', 'patente' => 'JZCR43', 'marca' => 'MERCEDES', 'modelo' => 'ACTROS', 'anio' => '2017', 'medicion' => 'KM'],
+    ['codigo' => 'CAMION - ZN82000', 'tipo' => 'CAMION', 'categoria' => 'CAMION', 'patente' => 'ZN82000', 'marca' => 'FORD', 'modelo' => 'CARGO 1721', 'anio' => '2000', 'medicion' => 'KM'],
+    ['codigo' => 'CAMION - BZXS51', 'tipo' => 'CAMION', 'categoria' => 'CAMION', 'patente' => 'BZXS51', 'marca' => 'FREIGHTLINER', 'modelo' => 'M2', 'anio' => '2009', 'medicion' => 'KM'],
+    ['codigo' => 'CAMION - BZDB55', 'tipo' => 'CAMION', 'categoria' => 'CAMION', 'patente' => 'BZDB55', 'marca' => 'CHEVROLET', 'modelo' => 'LQR 918', 'anio' => '2009', 'medicion' => 'KM'],
+    ['codigo' => 'CAMION ALJIBE - GBGK22', 'tipo' => 'CAMION ALJIBE', 'categoria' => 'CAMION', 'patente' => 'GBGK22', 'marca' => 'FORD', 'modelo' => 'CARGO 1723', 'anio' => '2014', 'medicion' => 'KM'],
+    ['codigo' => 'CAMION TOLVA - HWPZ42', 'tipo' => 'CAMION TOLVA', 'categoria' => 'CAMION', 'patente' => 'HWPZ42', 'marca' => 'MERCEDES', 'modelo' => 'ACTROS 4144', 'anio' => '2016', 'medicion' => 'KM'],
+    ['codigo' => 'EXCAVADORA - FFZV20', 'tipo' => 'EXCAVADORA', 'categoria' => 'EXCAVADORA', 'patente' => 'FFZV20', 'marca' => 'DOOSAN', 'modelo' => '225', 'anio' => '2013', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'EXCAVADORA - VCWY26', 'tipo' => 'EXCAVADORA', 'categoria' => 'EXCAVADORA', 'patente' => 'VCWY26', 'marca' => 'SANY', 'modelo' => '215', 'anio' => '2025', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'RETROEXCAVADORA - CYRX58', 'tipo' => 'RETROEXCAVADORA', 'categoria' => 'RETROEXCAVADORA', 'patente' => 'CYRX58', 'marca' => 'CATERPILLAR', 'modelo' => '420E', 'anio' => '2005', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'RETROEXCAVADORA - CGKC19', 'tipo' => 'RETROEXCAVADORA', 'categoria' => 'RETROEXCAVADORA', 'patente' => 'CGKC19', 'marca' => 'CATERPILLAR', 'modelo' => '420E', 'anio' => '2007', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'RETROEXCAVADORA - LYXB83', 'tipo' => 'RETROEXCAVADORA', 'categoria' => 'RETROEXCAVADORA', 'patente' => 'LYXB83', 'marca' => 'JCB', 'modelo' => '3CX 4X4', 'anio' => '2020', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'RETROEXCAVADORA - GYFL72', 'tipo' => 'RETROEXCAVADORA', 'categoria' => 'RETROEXCAVADORA', 'patente' => 'GYFL72', 'marca' => 'JCB', 'modelo' => '3C 4X4', 'anio' => '2013', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'MINIEXCAVADORA - CATERPILLAR', 'tipo' => 'MINIEXCAVADORA', 'categoria' => 'EXCAVADORA', 'patente' => '', 'marca' => 'CATERPILLAR', 'modelo' => '305.5 E2CR', 'anio' => '', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'TRACTOR - VALTRA', 'tipo' => 'TRACTOR', 'categoria' => 'TRACTOR', 'patente' => '', 'marca' => 'VALTRA', 'modelo' => 'PREMIUM 885', 'anio' => '2003', 'medicion' => 'HOROMETRO'],
+    ['codigo' => 'TRACTOR - JOHN DEERE', 'tipo' => 'TRACTOR', 'categoria' => 'TRACTOR', 'patente' => '', 'marca' => 'JOHN DEERE', 'modelo' => '5625', 'anio' => '2011', 'medicion' => 'HOROMETRO']
+];
+
+if (!file_exists($operadoresJcFile)) {
+    @file_put_contents($operadoresJcFile, json_encode($defaultOperadoresJcCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+if (!file_exists($maquinariasJcFile)) {
+    @file_put_contents($maquinariasJcFile, json_encode($defaultMaquinariasJcCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
+function getOperadoresJcCatalog(string $operadoresJcFile, array $defaultOperadoresJcCatalog): array {
+    if (!file_exists($operadoresJcFile)) return $defaultOperadoresJcCatalog;
+    $decoded = json_decode((string)file_get_contents($operadoresJcFile), true);
+    if (!is_array($decoded) || empty($decoded)) return $defaultOperadoresJcCatalog;
+    return array_values(array_unique(array_filter(array_map('trim', $decoded))));
+}
+
+function getMaquinariasJcCatalog(string $maquinariasJcFile, array $defaultMaquinariasJcCatalog): array {
+    if (!file_exists($maquinariasJcFile)) return $defaultMaquinariasJcCatalog;
+    $decoded = json_decode((string)file_get_contents($maquinariasJcFile), true);
+    if (!is_array($decoded) || empty($decoded)) return $defaultMaquinariasJcCatalog;
+    return array_values($decoded);
+}
+
+function registerNewOperadoresJc(string $operadoresJcFile, array $defaultOperadoresJcCatalog, array $names): array {
+    $current = getOperadoresJcCatalog($operadoresJcFile, $defaultOperadoresJcCatalog);
+    $lowerMap = [];
+    foreach ($current as $w) {
+        $lowerMap[mb_strtolower($w, 'UTF-8')] = $w;
+    }
+    $changed = false;
+    foreach ($names as $n) {
+        $clean = trim((string)$n);
+        if ($clean === '' || mb_strtolower($clean, 'UTF-8') === 'no indicado') continue;
+        $key = mb_strtolower($clean, 'UTF-8');
+        if (!isset($lowerMap[$key])) {
+            $current[] = $clean;
+            $lowerMap[$key] = $clean;
+            $changed = true;
+        }
+    }
+    if ($changed) {
+        @file_put_contents($operadoresJcFile, json_encode(array_values($current), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+    }
+    return $current;
+}
+
+$defaultClientesCatalog = [
+    'AGRICOLA SUPER',
+    'GARCES',
+    'BAYER',
+    'GEOPIPE',
+    'VENTISQUERO',
+    'MYC SPA',
+    'JC MAQUINARIAS (INTERNO)'
+];
+
+if (!file_exists($clientesFile)) {
+    @file_put_contents($clientesFile, json_encode($defaultClientesCatalog, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
+function getClientesCatalog(string $clientesFile, array $defaultClientesCatalog): array {
+    if (!file_exists($clientesFile)) return $defaultClientesCatalog;
+    $decoded = json_decode((string)file_get_contents($clientesFile), true);
+    if (!is_array($decoded) || empty($decoded)) return $defaultClientesCatalog;
+    return array_values(array_unique(array_filter(array_map('trim', $decoded))));
+}
+
+function registerNewClientes(string $clientesFile, array $defaultClientesCatalog, array $names): array {
+    $current = getClientesCatalog($clientesFile, $defaultClientesCatalog);
+    $lowerMap = [];
+    foreach ($current as $c) {
+        $lowerMap[mb_strtolower($c, 'UTF-8')] = $c;
+    }
+    $changed = false;
+    foreach ($names as $n) {
+        $clean = trim((string)$n);
+        if ($clean === '' || mb_strtolower($clean, 'UTF-8') === 'no indicado') continue;
+        $key = mb_strtolower($clean, 'UTF-8');
+        if (!isset($lowerMap[$key])) {
+            $current[] = $clean;
+            $lowerMap[$key] = $clean;
+            $changed = true;
+        }
+    }
+    if ($changed) {
+        @file_put_contents($clientesFile, json_encode(array_values($current), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
     }
     return $current;
 }
@@ -280,7 +401,13 @@ function ensureMailSubfolders(array $emails, string $subfolderName = 'notificaci
  * Analiza horario del reporte según reglas internas de Logística MYC SpA
  */
 function analizarHorarioServidor(array $r): array {
-    $declarado = (isset($r['tipoHorario']) && trim((string)$r['tipoHorario']) === 'Emergencia') ? 'Emergencia' : 'Normal';
+    $rawDecl = trim((string)($r['tipoHorario'] ?? 'Normal'));
+    $declarado = 'Normal';
+    if ($rawDecl === 'Emergencia') {
+        $declarado = 'Emergencia';
+    } elseif ($rawDecl === 'Horas Extras' || $rawDecl === 'Hora Extra') {
+        $declarado = 'Horas Extras';
+    }
     $fIni = trim((string)($r['fechaInicio'] ?? date('Y-m-d')));
     $fTer = trim((string)($r['fechaTermino'] ?? $fIni)) ?: $fIni;
     $hIniStr = trim((string)($r['horaInicio'] ?? '08:00'));
@@ -330,7 +457,29 @@ function analizarHorarioServidor(array $r): array {
     $marcador = '';
     $detalles = [];
 
-    if ($esFinDeSemanaOFestivo) {
+    if ($declarado === 'Emergencia') {
+        $tieneMarcador = true;
+        $etiquetaPago = '🚨 PAGO EMERGENCIA (Declarado por trabajador)';
+        $marcador = '🚩 EMERGENCIA DECLARADA';
+        $detalles[] = "Declarado manualmente como Emergencia en terreno ($nombreDia $hIniStr–$hTerStr).";
+        if ($esFinDeSemanaOFestivo) {
+            $detalles[] = "Coincide además con día inhábil (" . ($esFestivo ? "Festivo" : $nombreDia) . ").";
+        } elseif ($superaSalida) {
+            $detalles[] = "Además se extendió después de las $txtSalida (+" . $fmtMin($minTerminoEfectivo - $minSalida) . ").";
+        }
+    } elseif ($declarado === 'Horas Extras') {
+        $tieneMarcador = true;
+        $etiquetaPago = '⏰ PAGO HORA EXTRA (Declarado por trabajador)';
+        $marcador = '🚩 HORA EXTRA DECLARADA';
+        $detalles[] = "Declarado manualmente como Horas Extras en terreno ($nombreDia $hIniStr–$hTerStr).";
+        if ($esFinDeSemanaOFestivo) {
+            $etiquetaPago = "🚨 PAGO EMERGENCIA (" . ($esFestivo ? "Festivo" : $nombreDia) . " + Horas Extras)";
+            $marcador = "🚩 " . mb_strtoupper($nombreDia, 'UTF-8') . " (EMERGENCIA)";
+            $detalles[] = "Trabajado en $nombreDia: corresponde tarifa Emergencia.";
+        } elseif ($superaSalida) {
+            $detalles[] = "Se extendió después de las $txtSalida (+" . $fmtMin($minTerminoEfectivo - $minSalida) . ").";
+        }
+    } elseif ($esFinDeSemanaOFestivo) {
         $tieneMarcador = true;
         $motivo = $esFestivo ? "Festivo ($nombreDia)" : $nombreDia;
         $etiquetaPago = "🚨 PAGO EMERGENCIA ($motivo)";
@@ -354,12 +503,6 @@ function analizarHorarioServidor(array $r): array {
                 ? "🚩 EXTENDIDO > 17:30 HRS (hasta $hTerStr, +" . $fmtMin($minTerminoEfectivo - 1050) . ")"
                 : "🚩 EXTENDIDO > 17:00 VIE (hasta $hTerStr, +" . $fmtMin($minTerminoEfectivo - $minSalida) . ")";
             $detalles[] = "Se extendió después de las $txtSalida ($nombreDia, +" . $fmtMin($minTerminoEfectivo - $minSalida) . " H. Extra).";
-        }
-        if (!$tieneMarcador && $declarado === 'Emergencia') {
-            $tieneMarcador = true;
-            $etiquetaPago = "🚨 PAGO EMERGENCIA (Declarado por trabajador)";
-            $marcador = "🚩 DECLARADO EMERGENCIA EN TERRENO";
-            $detalles[] = "Declarado manualmente como Emergencia por el trabajador.";
         }
     }
 
@@ -598,14 +741,20 @@ function writeReports(string $dbFile, array $reports): bool {
  */
 function ensureShortFolios(string $dbFile, array $reports): array {
     $changed = false;
-    $maxNum = 0;
+    $maxRtNum = 0;
+    $maxOtNum = 0;
 
     foreach ($reports as $r) {
         $id = (string)($r['id'] ?? '');
         if (preg_match('/^RT-(\d{1,6})$/', $id, $m)) {
             $n = (int)$m[1];
-            if ($n > $maxNum) {
-                $maxNum = $n;
+            if ($n > $maxRtNum) {
+                $maxRtNum = $n;
+            }
+        } elseif (preg_match('/^OT-(\d{1,6})$/', $id, $mOt)) {
+            $nOt = (int)$mOt[1];
+            if ($nOt > $maxOtNum) {
+                $maxOtNum = $nOt;
             }
         }
     }
@@ -616,12 +765,18 @@ function ensureShortFolios(string $dbFile, array $reports): array {
 
     foreach ($reports as &$r) {
         $id = (string)($r['id'] ?? '');
-        if (!preg_match('/^RT-(\d{1,6})$/', $id)) {
+        $esJc = strtoupper(trim((string)($r['empresa'] ?? 'MYC'))) === 'JC';
+        if (!preg_match('/^(RT|OT)-(\d{1,6})$/', $id)) {
             if (empty($r['clientUid']) && $id !== '') {
                 $r['clientUid'] = $id;
             }
-            $maxNum++;
-            $r['id'] = sprintf('RT-%04d', $maxNum);
+            if ($esJc) {
+                $maxOtNum++;
+                $r['id'] = sprintf('OT-%04d', $maxOtNum);
+            } else {
+                $maxRtNum++;
+                $r['id'] = sprintf('RT-%04d', $maxRtNum);
+            }
             $changed = true;
         }
     }
@@ -631,7 +786,7 @@ function ensureShortFolios(string $dbFile, array $reports): array {
         writeReports($dbFile, $reports);
     }
 
-    return [$reports, $maxNum];
+    return [$reports, $maxRtNum, $maxOtNum];
 }
 
 function checkAdminPin(): void {
@@ -834,6 +989,14 @@ if ($method === 'GET' && $action === 'lugares_catalog') {
     exit;
 }
 
+if ($method === 'GET' && $action === 'jc_catalog') {
+    $operadores = getOperadoresJcCatalog($operadoresJcFile, $defaultOperadoresJcCatalog);
+    $maquinarias = getMaquinariasJcCatalog($maquinariasJcFile, $defaultMaquinariasJcCatalog);
+    $clientes = getClientesCatalog($clientesFile, $defaultClientesCatalog);
+    echo json_encode(['ok' => true, 'operadores' => $operadores, 'maquinarias' => $maquinarias, 'clientes' => $clientes], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($method === 'GET' && $action === 'my_reports') {
     $worker = trim((string)($_GET['worker'] ?? ''));
     if ($worker === '') {
@@ -861,6 +1024,26 @@ if ($method === 'GET' && $action === 'my_reports') {
             // Devolver versión limpia y segura (sin datos internos de pago/recargo)
             $matched[] = [
                 'id' => $r['id'] ?? '',
+                'empresa' => $r['empresa'] ?? 'MYC',
+                'cliente' => $r['cliente'] ?? 'AGRICOLA SUPER',
+                'folioPapel' => $r['folioPapel'] ?? '',
+                'tipoOrdenJc' => $r['tipoOrdenJc'] ?? '',
+                'maquinaCodigo' => $r['maquinaCodigo'] ?? '',
+                'maquinaTipo' => $r['maquinaTipo'] ?? '',
+                'maquinaCategoria' => $r['maquinaCategoria'] ?? '',
+                'maquinaMarcaModelo' => $r['maquinaMarcaModelo'] ?? '',
+                'acopladoJc' => $r['acopladoJc'] ?? '',
+                'equipoTrasladadoJc' => $r['equipoTrasladadoJc'] ?? '',
+                'patente' => $r['patente'] ?? '',
+                'totalHorasJc' => $r['totalHorasJc'] ?? '',
+                'horometroInicial' => $r['horometroInicial'] ?? '',
+                'horometroFinal' => $r['horometroFinal'] ?? '',
+                'horasHorometro' => $r['horasHorometro'] ?? '',
+                'kmInicial' => $r['kmInicial'] ?? '',
+                'kmFinal' => $r['kmFinal'] ?? '',
+                'kmRecorridos' => $r['kmRecorridos'] ?? '',
+                'vueltasViajes' => $r['vueltasViajes'] ?? '',
+                'diaSemanaJc' => $r['diaSemanaJc'] ?? '',
                 'lugar' => $r['lugar'] ?? '',
                 'numeroAviso' => $r['numeroAviso'] ?? '',
                 'solicita' => $r['solicita'] ?? '',
@@ -872,7 +1055,7 @@ if ($method === 'GET' && $action === 'my_reports') {
                 'horaInicio' => $r['horaInicio'] ?? '',
                 'horaTermino' => $r['horaTermino'] ?? '',
                 'trabajo' => $r['trabajo'] ?? '',
-                'materiales' => $r['materiales'] ?? [],
+                'materiales' => [],
                 'maquinaria' => $r['maquinaria'] ?? [],
                 'estado' => $r['estado'] ?? 'Terminado',
                 'fotos' => $r['fotos'] ?? [],
@@ -935,6 +1118,26 @@ if ($method === 'GET' && $action === 'client_view') {
             // Devolver ÚNICAMENTE datos aptos para el cliente (jamás exponer marcadores internos de horario/horas extra)
             $safeReport = [
                 'id' => $r['id'] ?? '',
+                'empresa' => $r['empresa'] ?? 'MYC',
+                'cliente' => $r['cliente'] ?? 'AGRICOLA SUPER',
+                'folioPapel' => $r['folioPapel'] ?? '',
+                'tipoOrdenJc' => $r['tipoOrdenJc'] ?? '',
+                'maquinaCodigo' => $r['maquinaCodigo'] ?? '',
+                'maquinaTipo' => $r['maquinaTipo'] ?? '',
+                'maquinaCategoria' => $r['maquinaCategoria'] ?? '',
+                'maquinaMarcaModelo' => $r['maquinaMarcaModelo'] ?? '',
+                'acopladoJc' => $r['acopladoJc'] ?? '',
+                'equipoTrasladadoJc' => $r['equipoTrasladadoJc'] ?? '',
+                'patente' => $r['patente'] ?? '',
+                'totalHorasJc' => $r['totalHorasJc'] ?? '',
+                'horometroInicial' => $r['horometroInicial'] ?? '',
+                'horometroFinal' => $r['horometroFinal'] ?? '',
+                'horasHorometro' => $r['horasHorometro'] ?? '',
+                'kmInicial' => $r['kmInicial'] ?? '',
+                'kmFinal' => $r['kmFinal'] ?? '',
+                'kmRecorridos' => $r['kmRecorridos'] ?? '',
+                'vueltasViajes' => $r['vueltasViajes'] ?? '',
+                'diaSemanaJc' => $r['diaSemanaJc'] ?? '',
                 'lugar' => $r['lugar'] ?? '',
                 'numeroAviso' => $r['numeroAviso'] ?? '',
                 'solicita' => $r['solicita'] ?? '',
@@ -1121,7 +1324,7 @@ if ($method === 'POST' && $action === 'send_client_approval_request') {
               <strong style='color:#17324d;font-size:13px;display:block;margin-bottom:4px'>🛠️ Descripción del Trabajo Realizado:</strong>
               <div style='font-size:13.5px;line-height:1.45'>{$trabajoHtml}</div>
             </div>
-            <div style='margin-bottom:10px;font-size:13px'><strong style='color:#17324d'>📦 Materiales:</strong><br>{$matItems}</div>
+
             <div style='margin-bottom:18px;font-size:13px'><strong style='color:#17324d'>🚜 Maquinaria / Equipos:</strong><br>{$maqItems}</div>
             <div style='text-align:center;margin:22px 0 14px'>
               <a href='{$linkRecepcion}' style='background:#059669;color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:8px;font-weight:bold;font-size:14.5px;display:inline-block'>✍️ REVISAR Y FIRMAR RECEPCIÓN DEL TRABAJO</a>
@@ -1353,8 +1556,11 @@ if ($method === 'POST' && $action === 'update') {
             if (isset($input['trabajo']) && trim((string)$input['trabajo']) !== '') {
                 $r['trabajo'] = trim((string)$input['trabajo']);
             }
-            if (isset($input['tipoHorario']) && in_array(trim((string)$input['tipoHorario']), ['Normal', 'Emergencia'], true)) {
-                $r['tipoHorario'] = trim((string)$input['tipoHorario']);
+            if (isset($input['tipoHorario'])) {
+                $rawT = trim((string)$input['tipoHorario']);
+                if (in_array($rawT, ['Normal', 'Emergencia', 'Horas Extras', 'Hora Extra'], true)) {
+                    $r['tipoHorario'] = ($rawT === 'Hora Extra') ? 'Horas Extras' : $rawT;
+                }
             }
             if (isset($input['materiales']) && is_array($input['materiales'])) {
                 $cleanMat = [];
@@ -1384,6 +1590,14 @@ if ($method === 'POST' && $action === 'update') {
             }
             if (isset($input['patente'])) {
                 $r['patente'] = mb_strtoupper(trim((string)$input['patente']), 'UTF-8');
+            }
+            if (isset($input['empresa']) && in_array(strtoupper(trim((string)$input['empresa'])), ['MYC', 'JC'], true)) {
+                $r['empresa'] = strtoupper(trim((string)$input['empresa']));
+            }
+            foreach (['cliente', 'folioPapel', 'tipoOrdenJc', 'maquinaCodigo', 'maquinaTipo', 'maquinaCategoria', 'maquinaMarcaModelo', 'acopladoJc', 'equipoTrasladadoJc', 'totalHorasJc', 'horometroInicial', 'horometroFinal', 'horasHorometro', 'kmInicial', 'kmFinal', 'kmRecorridos', 'vueltasViajes', 'diaSemanaJc'] as $jcField) {
+                if (isset($input[$jcField])) {
+                    $r[$jcField] = trim((string)$input[$jcField]);
+                }
             }
             if (isset($input['estadoGestion']) && in_array(trim((string)$input['estadoGestion']), ['Pendiente', 'Procesado', 'Cotizado', 'Cobrado'], true)) {
                 $r['estadoGestion'] = trim((string)$input['estadoGestion']);
@@ -1772,6 +1986,9 @@ if ($method === 'GET') {
             $integrantesStr = isset($r['integrantes']) && is_array($r['integrantes']) ? implode(' ', $r['integrantes']) : '';
             $haystack = mb_strtolower(
                 ($r['id'] ?? '') . ' ' .
+                ($r['cliente'] ?? '') . ' ' .
+                ($r['maquinaCodigo'] ?? '') . ' ' .
+                ($r['patente'] ?? '') . ' ' .
                 ($r['numeroAviso'] ?? '') . ' ' .
                 ($r['lugar'] ?? '') . ' ' .
                 ($r['trabajo'] ?? '') . ' ' .
@@ -1842,7 +2059,7 @@ if ($method === 'POST') {
     }
 
     $reports = readReports($dbFile);
-    [$reports, $maxNum] = ensureShortFolios($dbFile, $reports);
+    [$reports, $maxRtNum, $maxOtNum] = ensureShortFolios($dbFile, $reports);
 
     $clientUid = trim((string)($r['clientUid'] ?? ($r['id'] ?? '')));
     if ($clientUid !== '') {
@@ -1858,18 +2075,47 @@ if ($method === 'POST') {
         }
     }
 
-    $nextNum = $maxNum + 1;
-    $r['id'] = sprintf('RT-%04d', $nextNum);
+    $esJc = strtoupper(trim((string)($r['empresa'] ?? 'MYC'))) === 'JC';
+    $r['empresa'] = $esJc ? 'JC' : 'MYC';
+    if ($esJc) {
+        $nextOt = $maxOtNum + 1;
+        $r['id'] = sprintf('OT-%04d', $nextOt);
+    } else {
+        $nextRt = $maxRtNum + 1;
+        $r['id'] = sprintf('RT-%04d', $nextRt);
+    }
     $r['clientUid'] = $clientUid ?: ('UID-' . round(microtime(true) * 1000));
     $r['trabajador'] = trim((string)$r['trabajador']);
+    $r['cliente'] = trim((string)($r['cliente'] ?? 'AGRICOLA SUPER')) ?: 'AGRICOLA SUPER';
+    registerNewClientes($clientesFile, $defaultClientesCatalog, [$r['cliente']]);
     $r['patente'] = mb_strtoupper(trim((string)($r['patente'] ?? '')), 'UTF-8');
+    $r['folioPapel'] = trim((string)($r['folioPapel'] ?? ''));
+    $r['tipoOrdenJc'] = trim((string)($r['tipoOrdenJc'] ?? ''));
+    $r['maquinaCodigo'] = trim((string)($r['maquinaCodigo'] ?? ''));
+    $r['maquinaTipo'] = trim((string)($r['maquinaTipo'] ?? ''));
+    $r['maquinaCategoria'] = trim((string)($r['maquinaCategoria'] ?? ''));
+    $r['maquinaMarcaModelo'] = trim((string)($r['maquinaMarcaModelo'] ?? ''));
+    $r['acopladoJc'] = trim((string)($r['acopladoJc'] ?? ''));
+    $r['equipoTrasladadoJc'] = trim((string)($r['equipoTrasladadoJc'] ?? ''));
+    $r['totalHorasJc'] = trim((string)($r['totalHorasJc'] ?? ''));
+    $r['horometroInicial'] = trim((string)($r['horometroInicial'] ?? ''));
+    $r['horometroFinal'] = trim((string)($r['horometroFinal'] ?? ''));
+    $r['horasHorometro'] = trim((string)($r['horasHorometro'] ?? ''));
+    $r['kmInicial'] = trim((string)($r['kmInicial'] ?? ''));
+    $r['kmFinal'] = trim((string)($r['kmFinal'] ?? ''));
+    $r['kmRecorridos'] = trim((string)($r['kmRecorridos'] ?? ''));
+    $r['vueltasViajes'] = trim((string)($r['vueltasViajes'] ?? ''));
+    $r['diaSemanaJc'] = trim((string)($r['diaSemanaJc'] ?? ''));
     $r['estadoGestion'] = in_array(trim((string)($r['estadoGestion'] ?? '')), ['Pendiente', 'Procesado', 'Cotizado', 'Cobrado'], true) ? trim((string)$r['estadoGestion']) : 'Pendiente';
     $r['numeroAviso'] = trim((string)($r['numeroAviso'] ?? ''));
     $r['integrantes'] = isset($r['integrantes']) && is_array($r['integrantes'])
         ? array_values(array_unique(array_filter(array_map('trim', $r['integrantes']))))
         : [];
-    // Registrar automáticamente nuevos nombres (opción "Otro") en el catálogo de trabajadores
-    registerNewWorkers($workersFile, $defaultWorkersCatalog, array_merge([$r['trabajador']], $r['integrantes']));
+    if ($esJc) {
+        registerNewOperadoresJc($operadoresJcFile, $defaultOperadoresJcCatalog, [$r['trabajador']]);
+    } else {
+        registerNewWorkers($workersFile, $defaultWorkersCatalog, array_merge([$r['trabajador']], $r['integrantes']));
+    }
     // Registrar automáticamente nuevos lugares en el catálogo de lugares
     if (!empty($r['lugar'])) {
         registerNewLugares($lugaresFile, [$r['lugar']]);
@@ -1881,7 +2127,12 @@ if ($method === 'POST') {
     } else {
         $r['recepcionCliente'] = null;
     }
-    $r['tipoHorario'] = (isset($r['tipoHorario']) && trim((string)$r['tipoHorario']) === 'Emergencia') ? 'Emergencia' : 'Normal';
+    $rawTipoPost = trim((string)($r['tipoHorario'] ?? 'Normal'));
+    if (in_array($rawTipoPost, ['Emergencia', 'Horas Extras', 'Hora Extra'], true)) {
+        $r['tipoHorario'] = ($rawTipoPost === 'Hora Extra') ? 'Horas Extras' : $rawTipoPost;
+    } else {
+        $r['tipoHorario'] = 'Normal';
+    }
     $r['createdAt'] = gmdate('Y-m-d\TH:i:s.v\Z');
     $r['estadoEnvio'] = 'RECIBIDO';
 

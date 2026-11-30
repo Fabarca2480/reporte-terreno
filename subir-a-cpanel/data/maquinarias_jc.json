@@ -1,0 +1,152 @@
+[
+  {
+    "codigo": "CAMION - JZCR43",
+    "tipo": "CAMION",
+    "categoria": "CAMION",
+    "patente": "JZCR43",
+    "marca": "MERCEDES",
+    "modelo": "ACTROS",
+    "anio": "2017",
+    "medicion": "KM"
+  },
+  {
+    "codigo": "CAMION - ZN82000",
+    "tipo": "CAMION",
+    "categoria": "CAMION",
+    "patente": "ZN82000",
+    "marca": "FORD",
+    "modelo": "CARGO 1721",
+    "anio": "2000",
+    "medicion": "KM"
+  },
+  {
+    "codigo": "CAMION - BZXS51",
+    "tipo": "CAMION",
+    "categoria": "CAMION",
+    "patente": "BZXS51",
+    "marca": "FREIGHTLINER",
+    "modelo": "M2",
+    "anio": "2009",
+    "medicion": "KM"
+  },
+  {
+    "codigo": "CAMION - BZDB55",
+    "tipo": "CAMION",
+    "categoria": "CAMION",
+    "patente": "BZDB55",
+    "marca": "CHEVROLET",
+    "modelo": "LQR 918",
+    "anio": "2009",
+    "medicion": "KM"
+  },
+  {
+    "codigo": "CAMION ALJIBE - GBGK22",
+    "tipo": "CAMION ALJIBE",
+    "categoria": "CAMION",
+    "patente": "GBGK22",
+    "marca": "FORD",
+    "modelo": "CARGO 1723",
+    "anio": "2014",
+    "medicion": "KM"
+  },
+  {
+    "codigo": "CAMION TOLVA - HWPZ42",
+    "tipo": "CAMION TOLVA",
+    "categoria": "CAMION",
+    "patente": "HWPZ42",
+    "marca": "MERCEDES",
+    "modelo": "ACTROS 4144",
+    "anio": "2016",
+    "medicion": "KM"
+  },
+  {
+    "codigo": "EXCAVADORA - FFZV20",
+    "tipo": "EXCAVADORA",
+    "categoria": "EXCAVADORA",
+    "patente": "FFZV20",
+    "marca": "DOOSAN",
+    "modelo": "225",
+    "anio": "2013",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "EXCAVADORA - VCWY26",
+    "tipo": "EXCAVADORA",
+    "categoria": "EXCAVADORA",
+    "patente": "VCWY26",
+    "marca": "SANY",
+    "modelo": "215",
+    "anio": "2025",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "RETROEXCAVADORA - CYRX58",
+    "tipo": "RETROEXCAVADORA",
+    "categoria": "RETROEXCAVADORA",
+    "patente": "CYRX58",
+    "marca": "CATERPILLAR",
+    "modelo": "420E",
+    "anio": "2005",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "RETROEXCAVADORA - CGKC19",
+    "tipo": "RETROEXCAVADORA",
+    "categoria": "RETROEXCAVADORA",
+    "patente": "CGKC19",
+    "marca": "CATERPILLAR",
+    "modelo": "420E",
+    "anio": "2007",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "RETROEXCAVADORA - LYXB83",
+    "tipo": "RETROEXCAVADORA",
+    "categoria": "RETROEXCAVADORA",
+    "patente": "LYXB83",
+    "marca": "JCB",
+    "modelo": "3CX 4X4",
+    "anio": "2020",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "RETROEXCAVADORA - GYFL72",
+    "tipo": "RETROEXCAVADORA",
+    "categoria": "RETROEXCAVADORA",
+    "patente": "GYFL72",
+    "marca": "JCB",
+    "modelo": "3C 4X4",
+    "anio": "2013",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "MINIEXCAVADORA - CATERPILLAR",
+    "tipo": "MINIEXCAVADORA",
+    "categoria": "EXCAVADORA",
+    "patente": "",
+    "marca": "CATERPILLAR",
+    "modelo": "305.5 E2CR",
+    "anio": "",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "TRACTOR - VALTRA",
+    "tipo": "TRACTOR",
+    "categoria": "TRACTOR",
+    "patente": "",
+    "marca": "VALTRA",
+    "modelo": "PREMIUM 885",
+    "anio": "2003",
+    "medicion": "HOROMETRO"
+  },
+  {
+    "codigo": "TRACTOR - JOHN DEERE",
+    "tipo": "TRACTOR",
+    "categoria": "TRACTOR",
+    "patente": "",
+    "marca": "JOHN DEERE",
+    "modelo": "5625",
+    "anio": "2011",
+    "medicion": "HOROMETRO"
+  }
+]
