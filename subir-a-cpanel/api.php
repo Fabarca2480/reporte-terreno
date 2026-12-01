@@ -733,6 +733,33 @@ function writeReports(string $dbFile, array $reports): bool {
     fflush($fp);
     flock($fp, LOCK_UN);
     fclose($fp);
+
+    // Respaldo automático diario en data/backups/ para proteger historial y marcas de gestión
+    if (!empty($reports) && $json !== false) {
+        $backupsDir = dirname($dbFile) . DIRECTORY_SEPARATOR . 'backups';
+        if (!is_dir($backupsDir)) {
+            @mkdir($backupsDir, 0755, true);
+        }
+        if (is_dir($backupsDir)) {
+            $bakHtaccess = $backupsDir . DIRECTORY_SEPARATOR . '.htaccess';
+            if (!file_exists($bakHtaccess)) {
+                @file_put_contents($bakHtaccess, "Order deny,allow\nDeny from all\n");
+            }
+            $dailyFile = $backupsDir . DIRECTORY_SEPARATOR . 'reportes_' . date('Y-m-d') . '.json';
+            @file_put_contents($dailyFile, $json, LOCK_EX);
+
+            // Retener hasta 30 respaldos diarios
+            $oldBackups = @glob($backupsDir . DIRECTORY_SEPARATOR . 'reportes_*.json') ?: [];
+            if (count($oldBackups) > 30) {
+                sort($oldBackups);
+                $toDelete = array_slice($oldBackups, 0, count($oldBackups) - 30);
+                foreach ($toDelete as $delPath) {
+                    @unlink($delPath);
+                }
+            }
+        }
+    }
+
     return true;
 }
 
@@ -805,67 +832,257 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
     checkAdminPin();
     $home = getCpanelHomeDir();
 
-    // 1. Leer reportes actuales para no duplicar
+    // 1. Leer reportes actuales e indexarlos por folio para no duplicar y poder reparar campos vacíos
     $currentReports = readReports($dbFile);
-    $existingIds = [];
-    foreach ($currentReports as $cr) {
-        if (!empty($cr['id'])) {
-            $existingIds[$cr['id']] = true;
+    $indexById = [];
+    $backupSubIds = [];
+    foreach ($currentReports as $idx => $cr) {
+        $cid = trim((string)($cr['id'] ?? ''));
+        if ($cid !== '') {
+            $indexById[$cid] = $idx;
         }
         if (!empty($cr['reportesOriginalesBackup']) && is_array($cr['reportesOriginalesBackup'])) {
             foreach ($cr['reportesOriginalesBackup'] as $subR) {
-                if (!empty($subR['id'])) {
-                    $existingIds[$subR['id']] = true;
+                $sid = trim((string)($subR['id'] ?? ''));
+                if ($sid !== '') {
+                    $backupSubIds[$sid] = true;
                 }
             }
         }
     }
 
-    // 2. Buscar correos de notificación en los buzones de cPanel de forma segura
-    $mailDirs = [];
-    $baseMail = $home . '/mail/mycmantencion.cl';
-    if (@is_dir($baseMail)) {
-        $mailDirs = @glob($baseMail . '/*/.notificacion reports/{new,cur}/*', GLOB_BRACE) ?: [];
-        if (empty($mailDirs)) {
-            $mailDirs = @glob($baseMail . '/*/{new,cur}/*', GLOB_BRACE) ?: [];
+    $gestionRank = [
+        'Pendiente' => 0,
+        'Procesado' => 1,
+        'Cotizado' => 2,
+        'Cobrado' => 3
+    ];
+
+    $isDummyTestReport = function (array $rep): bool {
+        $rid = (string)($rep['id'] ?? '');
+        $rtrab = mb_strtolower(trim((string)($rep['trabajo'] ?? '')), 'UTF-8');
+        if ($rid === 'RT-PRUEBA' || $rid === 'RT-1788793771765-7829fa071a3108' || $rid === 'RT-1788883926064-29de740cde0a') {
+            return true;
+        }
+        if ($rtrab === 'prueba envio desde trabajador' || $rtrab === 'prueba ensayo nueva versions') {
+            return true;
+        }
+        return false;
+    };
+
+    $mergeIntoExisting = function (array &$target, array $source) use ($gestionRank): bool {
+        $changed = false;
+        // Restaurar detalle de trabajo si el actual está vacío
+        $curTrab = trim((string)($target['trabajo'] ?? ''));
+        $srcTrab = trim((string)($source['trabajo'] ?? ''));
+        if ($curTrab === '' && $srcTrab !== '') {
+            $target['trabajo'] = $srcTrab;
+            $changed = true;
+        }
+        // Restaurar estadoGestion si el actual es Pendiente/vacío y el origen tiene Procesado/Cotizado/Cobrado
+        $curGest = trim((string)($target['estadoGestion'] ?? 'Pendiente'));
+        $srcGest = trim((string)($source['estadoGestion'] ?? ''));
+        if ($srcGest !== '' && isset($gestionRank[$srcGest]) && $gestionRank[$srcGest] > ($gestionRank[$curGest] ?? 0)) {
+            $target['estadoGestion'] = $srcGest;
+            if (!empty($source['fechaGestion']) && empty($target['fechaGestion'])) {
+                $target['fechaGestion'] = $source['fechaGestion'];
+            }
+            $changed = true;
+        }
+        // Restaurar materiales y maquinaria si faltan
+        if (empty($target['materiales']) && !empty($source['materiales']) && is_array($source['materiales'])) {
+            $target['materiales'] = $source['materiales'];
+            $changed = true;
+        }
+        if (empty($target['maquinaria']) && !empty($source['maquinaria']) && is_array($source['maquinaria'])) {
+            $target['maquinaria'] = $source['maquinaria'];
+            $changed = true;
+        }
+        // Normalizar o restaurar tipoHorario
+        $curTipo = trim((string)($target['tipoHorario'] ?? ''));
+        $srcTipo = trim((string)($source['tipoHorario'] ?? ''));
+        if (($curTipo === '' || $curTipo === 'NORMAL') && in_array($srcTipo, ['Normal', 'Horas Extras', 'Emergencia'], true)) {
+            $target['tipoHorario'] = $srcTipo;
+            $changed = true;
+        } elseif ($curTipo === 'Normal' && in_array($srcTipo, ['Horas Extras', 'Emergencia'], true)) {
+            $target['tipoHorario'] = $srcTipo;
+            $changed = true;
+        }
+        // Restaurar recepción del cliente si falta
+        if (empty($target['recepcionCliente']) && !empty($source['recepcionCliente']) && is_array($source['recepcionCliente'])) {
+            $target['recepcionCliente'] = $source['recepcionCliente'];
+            $changed = true;
+        }
+        // Restaurar fotos si faltan
+        if (empty($target['fotos']) && !empty($source['fotos']) && is_array($source['fotos'])) {
+            $target['fotos'] = $source['fotos'];
+            $changed = true;
+        }
+        // Restaurar metadatos vacíos (incluyendo campos JC y MYC)
+        $fillFields = [
+            'lugar', 'trabajador', 'numeroAviso', 'solicita', 'patente', 'empresa', 'cliente',
+            'folioPapel', 'tipoOrdenJc', 'maquinaCodigo', 'maquinaTipo', 'maquinaCategoria',
+            'maquinaMarcaModelo', 'acopladoJc', 'equipoTrasladadoJc', 'totalHorasJc',
+            'horometroInicial', 'horometroFinal', 'horasHorometro', 'kmInicial', 'kmFinal',
+            'kmRecorridos', 'vueltasViajes', 'diaSemanaJc'
+        ];
+        foreach ($fillFields as $fld) {
+            if (trim((string)($target[$fld] ?? '')) === '' && trim((string)($source[$fld] ?? '')) !== '') {
+                $target[$fld] = $source[$fld];
+                $changed = true;
+            }
+        }
+        if (empty($target['integrantes']) && !empty($source['integrantes']) && is_array($source['integrantes'])) {
+            $target['integrantes'] = $source['integrantes'];
+            $changed = true;
+        }
+        if ($changed) {
+            $target['updatedAt'] = gmdate('Y-m-d\TH:i:s.v\Z');
+        }
+        return $changed;
+    };
+
+    $recoveredCount = 0;
+    $repairedIds = [];
+    $recoveredFolios = [];
+    $backupsScanned = 0;
+
+    // 2. Primero revisar respaldos locales existentes en data/ y data/backups/ (conservan estadoGestion y todo el detalle)
+    $backupCandidates = array_merge(
+        @glob($dataDir . DIRECTORY_SEPARATOR . 'reportes_backup_*.json') ?: [],
+        @glob($dataDir . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . 'reportes_*.json') ?: []
+    );
+    // Ordenar del más reciente al más antiguo
+    usort($backupCandidates, function ($a, $b) {
+        return @filemtime($b) <=> @filemtime($a);
+    });
+
+    foreach ($backupCandidates as $bakPath) {
+        if (!is_file($bakPath)) continue;
+        $bakRaw = @file_get_contents($bakPath);
+        if (!$bakRaw) continue;
+        $bakList = json_decode($bakRaw, true);
+        if (!is_array($bakList)) continue;
+        $backupsScanned++;
+
+        foreach ($bakList as $br) {
+            if (!is_array($br) || $isDummyTestReport($br)) continue;
+            $bid = trim((string)($br['id'] ?? ''));
+            if ($bid === '' || isset($backupSubIds[$bid])) continue;
+
+            if (isset($indexById[$bid])) {
+                $idx = $indexById[$bid];
+                if ($mergeIntoExisting($currentReports[$idx], $br)) {
+                    $repairedIds[$bid] = true;
+                }
+            } else {
+                $currentReports[] = $br;
+                $indexById[$bid] = count($currentReports) - 1;
+                $recoveredCount++;
+                $recoveredFolios[] = $bid;
+            }
         }
     }
 
-    $recovered = [];
+    // 3. Buscar correos de notificación en los buzones de cPanel (subcarpeta y bandeja principal)
+    $mailFilesMap = [];
+    $baseMail = $home . '/mail/mycmantencion.cl';
+    if (@is_dir($baseMail)) {
+        $subMails = @glob($baseMail . '/*/.notificacion reports/{new,cur}/*', GLOB_BRACE) ?: [];
+        $inboxMails = @glob($baseMail . '/*/{new,cur}/*', GLOB_BRACE) ?: [];
+        foreach (array_merge($subMails, $inboxMails) as $mf) {
+            if (is_file($mf)) {
+                $mailFilesMap[$mf] = true;
+            }
+        }
+    }
+    $mailFiles = array_keys($mailFilesMap);
 
-    foreach ($mailDirs as $mailFile) {
-        if (!is_file($mailFile)) continue;
-        $content = file_get_contents($mailFile);
-        if (!$content || stripos($content, 'Reporte de Terreno') === false) continue;
+    $parseBulletItems = function (string $htmlBlock, string $defaultUnit): array {
+        $txt = preg_replace('/<br\s*\/?>/i', "\n", $htmlBlock);
+        $txt = html_entity_decode(strip_tags($txt), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $lines = preg_split('/\r?\n/', $txt) ?: [];
+        $itemsOut = [];
+        foreach ($lines as $ln) {
+            $ln = trim(preg_replace('/^[•\-\*]+\s*/u', '', trim($ln)));
+            if ($ln === '') continue;
+            $low = mb_strtolower($ln, 'UTF-8');
+            if (strpos($low, 'sin materiales') !== false || strpos($low, 'sin maquinaria') !== false) {
+                continue;
+            }
+            if (preg_match('/^(\d+(?:[.,]\d+)?)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ0-9°\/\.]{1,12})\s+(.+)$/u', $ln, $mItem)) {
+                $itemsOut[] = [
+                    'cantidad' => str_replace(',', '.', trim($mItem[1])),
+                    'unidad' => trim($mItem[2]),
+                    'descripcion' => trim($mItem[3])
+                ];
+            } else {
+                $itemsOut[] = [
+                    'cantidad' => '1',
+                    'unidad' => $defaultUnit,
+                    'descripcion' => $ln
+                ];
+            }
+        }
+        return $itemsOut;
+    };
 
-        // Extraer Folio
-        $folio = '';
-        if (preg_match('/Folio\s+(RT-[A-Za-z0-9\-]+)/i', $content, $mFolio)) {
-            $folio = trim($mFolio[1]);
-        } elseif (preg_match('/\[(?:NORMAL|HORA EXTRA|EMERGENCIA)\]\s+(RT-[A-Za-z0-9\-]+)/i', $content, $mFolio2)) {
-            $folio = trim($mFolio2[1]);
+    foreach ($mailFiles as $mailFile) {
+        $rawContent = @file_get_contents($mailFile);
+        if (!$rawContent) continue;
+
+        // Decodificar si el servidor guardó en quoted-printable
+        $content = $rawContent;
+        if (stripos($rawContent, 'Content-Transfer-Encoding: quoted-printable') !== false) {
+            $content = quoted_printable_decode($rawContent);
+        } elseif (stripos($rawContent, 'Content-Transfer-Encoding: base64') !== false) {
+            $parts = preg_split("/\r?\n\r?\n/", $rawContent, 2);
+            if (isset($parts[1])) {
+                $dec = base64_decode(trim($parts[1]), true);
+                if ($dec !== false && $dec !== '') {
+                    $content = $parts[0] . "\n\n" . $dec;
+                }
+            }
         }
 
-        if (!$folio || isset($existingIds[$folio])) {
+        if (stripos($content, 'Reporte de Terreno') === false && stripos($content, 'Recepción Conforme de Trabajo') === false) {
+            continue;
+        }
+
+        // Extraer Folio (RT-XXXX o OT-XXXX)
+        $folio = '';
+        if (preg_match('/Folio\s+((?:RT|OT)-[A-Za-z0-9\-]+)/i', $content, $mFolio)) {
+            $folio = strtoupper(trim($mFolio[1]));
+        } elseif (preg_match('/\[(?:NORMAL|HORA EXTRA|EMERGENCIA)\]\s+((?:RT|OT)-[A-Za-z0-9\-]+)/i', $content, $mFolio2)) {
+            $folio = strtoupper(trim($mFolio2[1]));
+        } elseif (preg_match('/Trabajo\s+—\s+((?:RT|OT)-[A-Za-z0-9\-]+)/iu', $content, $mFolio3)) {
+            $folio = strtoupper(trim($mFolio3[1]));
+        }
+
+        if ($folio === '' || $folio === 'RT-PRUEBA' || isset($backupSubIds[$folio])) {
             continue;
         }
 
         // Lugar
         $lugar = '';
         if (preg_match('/Lugar\s*\/\s*Plantel<\/strong>\s*<\/td>\s*<td[^>]*>\s*<strong>(.*?)<\/strong>/is', $content, $mLug)) {
-            $lugar = trim(strip_tags($mLug[1]));
+            $lugar = trim(html_entity_decode(strip_tags($mLug[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        } elseif (preg_match('/Lugar\s*\/\s*Plantel<\/td>\s*<td[^>]*>\s*<strong>(.*?)<\/strong>/is', $content, $mLug2)) {
+            $lugar = trim(html_entity_decode(strip_tags($mLug2[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
 
         // Aviso
         $aviso = '';
         if (preg_match('/N° de Aviso Cliente<\/strong>\s*<\/td>\s*<td[^>]*>.*?<strong>(.*?)<\/strong>/is', $content, $mAvi)) {
-            $aviso = trim(strip_tags($mAvi[1]));
+            $aviso = trim(html_entity_decode(strip_tags($mAvi[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        } elseif (preg_match('/N° de Aviso Cliente<\/td>\s*<td[^>]*>\s*<strong>(.*?)<\/strong>/is', $content, $mAvi2)) {
+            $aviso = trim(html_entity_decode(strip_tags($mAvi2[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
 
         // Trabajador
         $trabajador = '';
-        if (preg_match('/Generado por \/ Cuadrilla<\/strong>\s*<\/td>\s*<td[^>]*>\s*👷\s*([^(<]+)/i', $content, $mTrab)) {
-            $trabajador = trim($mTrab[1]);
+        if (preg_match('/Generado por \/ Cuadrilla<\/strong>\s*<\/td>\s*<td[^>]*>\s*(?:👷\s*)?([^(<]+)/iu', $content, $mTrab)) {
+            $trabajador = trim(html_entity_decode(strip_tags($mTrab[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
 
         // Personas
@@ -877,12 +1094,13 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
         // Integrantes
         $integrantes = [];
         if (preg_match('/Integrantes cuadrilla:<\/strong>\s*([^<]+)/i', $content, $mInteg)) {
-            $integrantes = array_values(array_filter(array_map('trim', explode(',', $mInteg[1]))));
+            $rawInt = html_entity_decode($mInteg[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $integrantes = array_values(array_filter(array_map('trim', explode(',', $rawInt))));
         }
 
         // Fecha
         $fechaIni = '';
-        if (preg_match('/Fecha y Día<\/strong>\s*<\/td>\s*<td[^>]*>\s*(\d{4}-\d{2}-\d{2})/i', $content, $mFec)) {
+        if (preg_match('/Fecha y Día<\/strong>\s*<\/td>\s*<td[^>]*>\s*(\d{4}-\d{2}-\d{2})/iu', $content, $mFec)) {
             $fechaIni = $mFec[1];
         }
         $fechaTer = $fechaIni;
@@ -898,15 +1116,89 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
             $horaTer = $mHor[2];
         }
 
-        // Trabajo
+        // Tipo de Horario declarado
+        $tipoHorario = 'Normal';
+        if (preg_match('/Declarado por trabajador:<\/strong>\s*([^<]+)/i', $content, $mTipo)) {
+            $rawTipo = mb_strtolower(trim(html_entity_decode($mTipo[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')), 'UTF-8');
+            if (strpos($rawTipo, 'emergencia') !== false) {
+                $tipoHorario = 'Emergencia';
+            } elseif (strpos($rawTipo, 'extra') !== false) {
+                $tipoHorario = 'Horas Extras';
+            } else {
+                $tipoHorario = 'Normal';
+            }
+        }
+
+        // Estado
+        $estado = 'Terminado';
+        if (preg_match('/Estado<\/strong>\s*<\/td>\s*<td[^>]*>\s*([^(<]+)/i', $content, $mEst)) {
+            $candEst = trim(html_entity_decode(strip_tags($mEst[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if (in_array($candEst, ['Terminado', 'En proceso', 'Pendiente'], true)) {
+                $estado = $candEst;
+            }
+        }
+
+        // Trabajo Realizado (soporta formato actual con <div> y formatos anteriores)
         $trabajo = '';
-        if (preg_match('/Descripción Trabajos<\/strong>\s*<\/td>\s*<td[^>]*>(.*?)<\/td>/is', $content, $mTra)) {
-            $trabajo = trim(strip_tags($mTra[1]));
+        $rawTraHtml = '';
+        if (preg_match('/Trabajo Realizado:<\/strong>\s*<div[^>]*>(.*?)<\/div>/is', $content, $mTra)) {
+            $rawTraHtml = $mTra[1];
+        } elseif (preg_match('/Descripción del Trabajo Realizado:<\/strong>\s*<div[^>]*>(.*?)<\/div>/is', $content, $mTra2)) {
+            $rawTraHtml = $mTra2[1];
+        } elseif (preg_match('/Descripción Trabajos<\/strong>\s*<\/td>\s*<td[^>]*>(.*?)<\/td>/is', $content, $mTra3)) {
+            $rawTraHtml = $mTra3[1];
+        }
+        if ($rawTraHtml !== '') {
+            $cleanTra = preg_replace('/<br\s*\/?>/i', "\n", $rawTraHtml);
+            $trabajo = trim(html_entity_decode(strip_tags($cleanTra), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+
+        // Materiales
+        $materiales = [];
+        if (preg_match('/Materiales:<\/strong>\s*<br\s*\/?>(.*?)<\/div>/is', $content, $mMat)) {
+            $materiales = $parseBulletItems($mMat[1], 'UN');
+        }
+
+        // Maquinaria / Equipos
+        $maquinaria = [];
+        if (preg_match('/Maquinaria \/ Equipos:<\/strong>\s*<br\s*\/?>(.*?)<\/div>/is', $content, $mMaq)) {
+            $maquinaria = $parseBulletItems($mMaq[1], 'HRS');
+        }
+
+        // Recepción Cliente (si venía firmada en el correo)
+        $recepcionCliente = null;
+        $solicita = '';
+        if (preg_match('/Recepción del Cliente\s*\(([^)]+)\):<\/strong>\s*([^<]+)/iu', $content, $mRec)) {
+            $recEst = trim(html_entity_decode($mRec[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $recNomRaw = trim(html_entity_decode($mRec[2], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $recCargo = '';
+            $recNom = $recNomRaw;
+            if (preg_match('/^(.+?)\s*\(([^)]+)\)$/', $recNomRaw, $mRc)) {
+                $recNom = trim($mRc[1]);
+                $recCargo = trim($mRc[2]);
+            }
+            $recObs = '';
+            if (preg_match('/Recepción del Cliente.*?<em>"([^"]*)"<\/em>/is', $content, $mRo)) {
+                $recObs = trim(html_entity_decode($mRo[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+            if ($recNom !== '') {
+                $solicita = $recNom;
+                $recepcionCliente = [
+                    'requerido' => true,
+                    'firmado' => true,
+                    'estado' => $recEst ?: 'Recibido Conforme',
+                    'nombre' => $recNom,
+                    'cargo' => $recCargo,
+                    'observacion' => $recObs,
+                    'modalidad' => 'Recuperado de Correo',
+                    'fechaFirma' => date('c', filemtime($mailFile))
+                ];
+            }
         }
 
         // Buscar fotos asociadas en uploads/
         $fotos = [];
-        $photoFiles = glob($baseDir . '/uploads/' . $folio . '-*') ?: [];
+        $photoFiles = @glob($baseDir . '/uploads/' . $folio . '-*') ?: [];
         foreach ($photoFiles as $pf) {
             $fotos[] = [
                 'nombre' => basename($pf),
@@ -914,11 +1206,15 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
             ];
         }
 
+        $esJcFolio = (strpos($folio, 'OT-') === 0);
+
         $repObj = [
             'id' => $folio,
+            'empresa' => $esJcFolio ? 'JC' : 'MYC',
+            'cliente' => 'AGRICOLA SUPER',
             'lugar' => $lugar,
             'numeroAviso' => $aviso,
-            'solicita' => '',
+            'solicita' => $solicita,
             'trabajador' => $trabajador,
             'personas' => $personas,
             'integrantes' => $integrantes,
@@ -926,46 +1222,69 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
             'fechaTermino' => $fechaTer ?: date('Y-m-d', filemtime($mailFile)),
             'horaInicio' => $horaIni,
             'horaTermino' => $horaTer,
-            'tipoHorario' => 'NORMAL',
+            'tipoHorario' => $tipoHorario,
             'trabajo' => $trabajo,
-            'materiales' => [],
-            'maquinaria' => [],
-            'estado' => 'Terminado',
+            'materiales' => $materiales,
+            'maquinaria' => $maquinaria,
+            'estado' => $estado,
+            'estadoGestion' => 'Pendiente',
             'fotos' => $fotos,
-            'recepcionCliente' => null,
+            'recepcionCliente' => $recepcionCliente,
             'createdAt' => date('c', filemtime($mailFile)),
             'updatedAt' => date('c')
         ];
 
-        $recovered[] = $repObj;
-        $existingIds[$folio] = true;
+        if (isset($indexById[$folio])) {
+            $idx = $indexById[$folio];
+            if ($mergeIntoExisting($currentReports[$idx], $repObj)) {
+                $repairedIds[$folio] = true;
+            }
+        } else {
+            $currentReports[] = $repObj;
+            $indexById[$folio] = count($currentReports) - 1;
+            $recoveredCount++;
+            $recoveredFolios[] = $folio;
+        }
     }
 
-    if (count($recovered) > 0) {
+    $repairedCount = count($repairedIds);
+
+    if ($recoveredCount > 0 || $repairedCount > 0) {
         $backupFile = $dataDir . DIRECTORY_SEPARATOR . 'reportes_backup_' . date('Ymd_His') . '.json';
         @copy($dbFile, $backupFile);
 
-        $merged = array_merge($currentReports, $recovered);
-        usort($merged, function($a, $b) {
+        usort($currentReports, function ($a, $b) {
             return strcmp($b['createdAt'] ?? '', $a['createdAt'] ?? '');
         });
-        writeReports($dbFile, $merged);
+        writeReports($dbFile, $currentReports);
+
+        $partesMsg = [];
+        if ($recoveredCount > 0) {
+            $partesMsg[] = "Se recuperaron {$recoveredCount} reporte(s) faltante(s)";
+        }
+        if ($repairedCount > 0) {
+            $partesMsg[] = "se restauró el detalle / estado de {$repairedCount} reporte(s) existente(s)";
+        }
 
         echo json_encode([
             'ok' => true,
-            'message' => '¡Éxito! Se recuperaron ' . count($recovered) . ' reportes anteriores desde los buzones de notificación del servidor.',
-            'recovered_count' => count($recovered),
-            'total_now' => count($merged),
-            'recovered_folios' => array_column($recovered, 'id')
+            'message' => '¡Listo! ' . implode(' y ', $partesMsg) . ' (revisados ' . count($mailFiles) . ' correos y ' . $backupsScanned . ' respaldos locales).',
+            'recovered_count' => $recoveredCount,
+            'repaired_count' => $repairedCount,
+            'total_now' => count($currentReports),
+            'recovered_folios' => $recoveredFolios,
+            'repaired_folios' => array_keys($repairedIds)
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
     echo json_encode([
         'ok' => true,
-        'message' => 'No se encontraron reportes adicionales en los buzones de correo (o ya están todos en la lista actual).',
+        'message' => 'Todos los reportes actuales ya tienen su información completa (se revisaron ' . count($mailFiles) . ' correos y ' . $backupsScanned . ' respaldos locales).',
         'recovered_count' => 0,
-        'scanned_mail_files' => count($mailDirs)
+        'repaired_count' => 0,
+        'scanned_mail_files' => count($mailFiles),
+        'scanned_backups' => $backupsScanned
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -1835,9 +2154,26 @@ if ($method === 'POST' && $action === 'unify') {
     $lugarFinal = !empty($input['lugar']) ? trim((string)$input['lugar']) : ($first['lugar'] ?? '');
     $estadoFinal = !empty($input['estado']) ? trim((string)$input['estado']) : ($last['estado'] ?? 'Terminado');
 
+    $rankGest = ['Pendiente' => 0, 'Procesado' => 1, 'Cotizado' => 2, 'Cobrado' => 3];
+    $bestGest = 'Pendiente';
+    $bestPatente = '';
+    foreach ($toUnify as $itG) {
+        $g = trim((string)($itG['estadoGestion'] ?? 'Pendiente'));
+        if (isset($rankGest[$g]) && $rankGest[$g] > ($rankGest[$bestGest] ?? 0)) {
+            $bestGest = $g;
+        }
+        if ($bestPatente === '' && !empty($itG['patente'])) {
+            $bestPatente = trim((string)$itG['patente']);
+        }
+    }
+
     $unifiedReport = [
         'id' => $first['id'],
         'clientUid' => $first['clientUid'] ?? ('UNIF-' . time()),
+        'empresa' => $first['empresa'] ?? 'MYC',
+        'cliente' => $first['cliente'] ?? 'AGRICOLA SUPER',
+        'patente' => $bestPatente,
+        'estadoGestion' => $bestGest,
         'esUnificado' => true,
         'foliosUnificados' => $foliosOriginales,
         'jornadasUnificadas' => $jornadas,

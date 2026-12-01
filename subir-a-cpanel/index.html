@@ -168,6 +168,11 @@ header.jc-mode{background:#14332b;border-bottom:3px solid #d97706}
         🚜 JC Maquinarias (Orden Trabajo)
       </button>
     </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:10px">
+      <a id="linkGuiaCapacitacionTop" href="instructivo.html" target="_blank" style="text-decoration:none;background:#fff;border:1.5px solid #cbd5e1;color:#17324d;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;box-shadow:0 1px 3px #0001">
+        📖 Ver Guía Práctica / Capacitación de Operadores
+      </a>
+    </div>
 
     <div class="card">
       <!-- ENCABEZADO OFICIAL TIPO TALONARIO (Solo visible en modo JC Maquinarias) -->
@@ -1670,6 +1675,15 @@ function cambiarModoEmpresa(modo) {
       : '📦 Materiales e Insumos <span class="muted">(opcional · 🔒 Solo visible en Panel Logístico)</span>';
   }
 
+  if ($("linkGuiaCapacitacionTop")) {
+    $("linkGuiaCapacitacionTop").href = esJc ? "instructivo-jc.html" : "instructivo.html";
+    $("linkGuiaCapacitacionTop").innerHTML = esJc
+      ? "📖 Guía Práctica Operadores JC Maquinarias (Capacitación)"
+      : "📖 Guía Práctica Trabajadores MYC SpA (Capacitación)";
+    $("linkGuiaCapacitacionTop").style.borderColor = esJc ? "#f59e0b" : "#cbd5e1";
+    $("linkGuiaCapacitacionTop").style.color = esJc ? "#14332b" : "#17324d";
+  }
+
   const lblQuien = document.querySelector("#workerInputBox > label");
   if (lblQuien) {
     lblQuien.innerHTML = esJc
@@ -2231,7 +2245,7 @@ async function init() {
   const savedPat = localStorage.getItem("patenteVehiculoTerreno");
   if (savedPat && $("patente")) $("patente").value = savedPat;
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=30").then(reg => {
+    navigator.serviceWorker.register("sw.js?v=31").then(reg => {
       try { reg.update(); } catch (e) {}
     }).catch(() => {});
   }
@@ -3695,10 +3709,11 @@ async function unificarSeleccionados() {
 
 async function recuperarReportesPerdidos() {
   const pin = sessionStorage.getItem("adminPinTerreno") || "";
-  const advertencia = "⚠️ HERRAMIENTA DE EMERGENCIA\n\n" +
-    "Nota: Los reportes normales YA se cargan automáticamente en la lista de abajo (o usando el botón azul '🔄 ACTUALIZAR LISTA').\n\n" +
-    "Esta opción es únicamente de rescate para buscar copias en buzones de correo si se borró la base de datos.\n\n" +
-    "¿Deseas continuar?";
+  const advertencia = "🛠️ RESCATE Y REPARACIÓN DE REPORTES\n\n" +
+    "Esta herramienta revisará:\n" +
+    "1) Respaldos automáticos en el servidor (recupera reportes, detalle y marcas de Procesado/Cotizado/Cobrado).\n" +
+    "2) Correos de notificación en el servidor (recupera reportes faltantes y rellena el 'Trabajo Realizado', materiales y horario de los reportes que hayan quedado vacíos).\n\n" +
+    "No borra ningún dato actual. ¿Deseas ejecutarla ahora?";
   if (!confirm(advertencia)) return;
   try {
     const url = API_URL + "?action=recover_lost_reports" + (pin ? "&pin=" + encodeURIComponent(pin) : "");
