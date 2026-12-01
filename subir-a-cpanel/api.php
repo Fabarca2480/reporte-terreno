@@ -1079,9 +1079,9 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
             $aviso = trim(html_entity_decode(strip_tags($mAvi2[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
 
-        // Trabajador
+        // Trabajador (soporta tanto "Generado por / Cuadrilla" como formato anterior "Generado por")
         $trabajador = '';
-        if (preg_match('/Generado por \/ Cuadrilla<\/strong>\s*<\/td>\s*<td[^>]*>\s*(?:👷\s*)?([^(<]+)/iu', $content, $mTrab)) {
+        if (preg_match('/Generado por(?:\s*\/\s*Cuadrilla)?<\/strong>\s*<\/td>\s*<td[^>]*>\s*(?:👷\s*)?([^(<]+)/iu', $content, $mTrab)) {
             $trabajador = trim(html_entity_decode(strip_tags($mTrab[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
 
