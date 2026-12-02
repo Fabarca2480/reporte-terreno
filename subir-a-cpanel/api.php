@@ -830,7 +830,10 @@ $action = $_GET['action'] ?? '';
 
 if ($method === 'GET' && $action === 'recover_lost_reports') {
     checkAdminPin();
+    @set_time_limit(60);
     $home = getCpanelHomeDir();
+    $fullRecovery = !empty($_GET['all']) && (string)$_GET['all'] === '1';
+    $daysLimit = isset($_GET['days']) ? max(1, (int)$_GET['days']) : 7;
 
     // 1. Leer reportes actuales e indexarlos por folio para no duplicar y poder reparar campos vacíos
     $currentReports = readReports($dbFile);
@@ -947,12 +950,14 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
     $recoveredFolios = [];
     $backupsScanned = 0;
 
-    // 2. Primero revisar respaldos locales existentes en data/ y data/backups/ (conservan estadoGestion y todo el detalle)
+    $hasExistingReports = count($currentReports) > 5;
+    $minTimestamp = ($hasExistingReports && !$fullRecovery) ? (time() - ($daysLimit * 86400)) : 0;
+
+    // 2. Revisar respaldos locales (si ya hay reportes cargados, solo reparar campos vacíos sin revivir eliminados antiguos, salvo all=1)
     $backupCandidates = array_merge(
-        @glob($dataDir . DIRECTORY_SEPARATOR . 'reportes_backup_*.json') ?: [],
-        @glob($dataDir . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . 'reportes_*.json') ?: []
+        @glob($dataDir . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . 'reportes_*.json') ?: [],
+        @glob($dataDir . DIRECTORY_SEPARATOR . 'reportes_backup_*.json') ?: []
     );
-    // Ordenar del más reciente al más antiguo
     usort($backupCandidates, function ($a, $b) {
         return @filemtime($b) <=> @filemtime($a);
     });
@@ -975,7 +980,7 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
                 if ($mergeIntoExisting($currentReports[$idx], $br)) {
                     $repairedIds[$bid] = true;
                 }
-            } else {
+            } elseif (!$hasExistingReports || $fullRecovery) {
                 $currentReports[] = $br;
                 $indexById[$bid] = count($currentReports) - 1;
                 $recoveredCount++;
@@ -984,19 +989,27 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
         }
     }
 
-    // 3. Buscar correos de notificación en los buzones de cPanel (subcarpeta y bandeja principal)
-    $mailFilesMap = [];
+    // 3. Buscar correos de notificación SOLO en la subcarpeta .notificacion reports (evita agotar memoria/tiempo con correos pesados del inbox)
+    $mailFilesList = [];
     $baseMail = $home . '/mail/mycmantencion.cl';
     if (@is_dir($baseMail)) {
         $subMails = @glob($baseMail . '/*/.notificacion reports/{new,cur}/*', GLOB_BRACE) ?: [];
-        $inboxMails = @glob($baseMail . '/*/{new,cur}/*', GLOB_BRACE) ?: [];
-        foreach (array_merge($subMails, $inboxMails) as $mf) {
-            if (is_file($mf)) {
-                $mailFilesMap[$mf] = true;
-            }
+        if (empty($subMails)) {
+            // Respaldo solo si no existe la subcarpeta: revisar correos recientes pequeños de los últimos días
+            $subMails = @glob($baseMail . '/*/{new,cur}/*', GLOB_BRACE) ?: [];
+        }
+        foreach ($subMails as $mf) {
+            if (!@is_file($mf)) continue;
+            $sz = @filesize($mf);
+            if ($sz === false || $sz === 0 || $sz > 350000) continue;
+            $mt = @filemtime($mf) ?: 0;
+            if ($minTimestamp > 0 && $mt > 0 && $mt < $minTimestamp) continue;
+            $mailFilesList[$mf] = $mt;
         }
     }
-    $mailFiles = array_keys($mailFilesMap);
+    arsort($mailFilesList);
+    $mailFiles = array_keys($mailFilesList);
+    $processedMailFolios = [];
 
     $parseBulletItems = function (string $htmlBlock, string $defaultUnit): array {
         $txt = preg_replace('/<br\s*\/?>/i', "\n", $htmlBlock);
@@ -1059,9 +1072,10 @@ if ($method === 'GET' && $action === 'recover_lost_reports') {
             $folio = strtoupper(trim($mFolio3[1]));
         }
 
-        if ($folio === '' || $folio === 'RT-PRUEBA' || isset($backupSubIds[$folio])) {
+        if ($folio === '' || $folio === 'RT-PRUEBA' || isset($backupSubIds[$folio]) || isset($processedMailFolios[$folio])) {
             continue;
         }
+        $processedMailFolios[$folio] = true;
 
         // Lugar
         $lugar = '';

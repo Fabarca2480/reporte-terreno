@@ -2245,7 +2245,7 @@ async function init() {
   const savedPat = localStorage.getItem("patenteVehiculoTerreno");
   if (savedPat && $("patente")) $("patente").value = savedPat;
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=32").then(reg => {
+    navigator.serviceWorker.register("sw.js?v=33").then(reg => {
       try { reg.update(); } catch (e) {}
     }).catch(() => {});
   }
@@ -3725,7 +3725,11 @@ async function recuperarReportesPerdidos() {
       if (resp.status === 401) {
         throw new Error("No autorizado. Su sesión de PIN expiró, ingréselo de nuevo.");
       }
-      throw new Error("El servidor de hosting no permite lectura directa de carpetas de correo (política de seguridad cPanel). Tus reportes actuales están seguros en la base de datos.");
+      const txt = await resp.text();
+      if (txt.includes("One moment, please") || txt.includes("wsidchk")) {
+        throw new Error("El firewall del hosting pidió validación. Abre api.php?action=health en una pestaña y reintenta.");
+      }
+      throw new Error("Respuesta inesperada del servidor (HTTP " + resp.status + "). Revisa api.php en cPanel.");
     }
     const data = await resp.json();
     alert(data.message || "Operación completada.");
