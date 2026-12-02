@@ -2245,7 +2245,7 @@ async function init() {
   const savedPat = localStorage.getItem("patenteVehiculoTerreno");
   if (savedPat && $("patente")) $("patente").value = savedPat;
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=31").then(reg => {
+    navigator.serviceWorker.register("sw.js?v=32").then(reg => {
       try { reg.update(); } catch (e) {}
     }).catch(() => {});
   }
@@ -4813,17 +4813,22 @@ function construirHojaCotizacionMYC(r) {
   const dias = calcularDiasTrabajo(r);
   const pers = Number(r.personas || 1);
   const baseHref = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, "/");
+  const integrantesList = Array.isArray(r.integrantes)
+    ? r.integrantes.map(s => String(s || "").trim()).filter(Boolean)
+    : [];
+  const integrantesTxt = integrantesList.length ? integrantesList.join(", ") : "—";
 
   const rows = [
     [],
     [null, { v: ((r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "JC SERVICIOS Y MAQUINARIAS SPA" : "INVERSIONES Y MANTENIMIENTO MYC SPA"), s: 1 }, { v: ((r.empresa === "JC" || String(r.id || "").startsWith("OT-")) ? "RUT: 78.095.669-0 | Movimiento de Tierra | Tel: +569 5394 5041" : "RUT: 77.547.271-5 | Hijuela 3b lote 370, Llavería, Las Cabras"), s: 6 }, null, null, null, null],
-    [null, { v: "Giro: Terminación y acabado de Edificios", s: 3 }, { v: `Ejecutado en terreno por: ${r.trabajador || "No indicado"} (${hrs} hrs / ${pers} pers.)`, s: 3 }, null, null, null, null],
+    [null, { v: "Giro: Terminación y acabado de Edificios", s: 3 }, { v: `Ejecutado en terreno por: ${r.trabajador || "No indicado"}${integrantesList.length ? " | Integrantes móvil: " + integrantesTxt : ""} (${hrs} hrs / ${pers} pers.)`, s: 3 }, null, null, null, null],
     [],
     [null, { v: "COTIZACION N°", s: 6 }, { v: r.id || "", s: 3 }, null, { v: "ESTADO REPORTE:", s: 6 }, { v: r.estado || "", s: 3 }, null],
     [null, { v: "CLIENTE:", s: 6 }, { v: (r.cliente || "AGRICOLA SUPER").toUpperCase(), s: 3 }, null, { v: "N° AVISO CLIENTE:", s: 6 }, { v: r.numeroAviso || "—", s: 3 }, null],
-    [null, { v: "LUGAR:", s: 6 }, { v: (r.lugar || "").toUpperCase(), s: 3 }, null, null, null, null],
+    [null, { v: "LUGAR:", s: 6 }, { v: (r.lugar || "").toUpperCase(), s: 3 }, null, { v: "PATENTE / MÁQUINA:", s: 6 }, { v: (r.maquinaCodigo || r.patente || "—").toUpperCase(), s: 3 }, null],
     [null, { v: "FECHA:", s: 6 }, { v: r.fechaInicio || "", s: 3 }, null, { v: "HORARIO:", s: 6 }, { v: `${r.horaInicio || ""} a ${r.horaTermino || ""}`, s: 3 }, null],
-    [null, { v: "SOLICITA:", s: 6 }, { v: (r.solicita || "").toUpperCase(), s: 3 }, null, null, null, null],
+    [null, { v: "SOLICITA:", s: 6 }, { v: (r.solicita || "").toUpperCase(), s: 3 }, null, { v: "GENERADO POR:", s: 6 }, { v: (r.trabajador || "NO INDICADO").toUpperCase(), s: 3 }, null],
+    [null, { v: "INTEGRANTES MÓVIL:", s: 6 }, { v: integrantesTxt.toUpperCase(), s: 3 }, null, { v: "TOTAL PERSONAS:", s: 6 }, { v: pers, s: 3 }, null],
     [null, { v: "DESCRIPCION TRABAJOS:", s: 6 }, null, null, null, null, null],
     [null, { v: (r.trabajo || "").toUpperCase(), s: 3 }, null, null, null, null, null],
     [],
@@ -5087,6 +5092,7 @@ function generarDescargaXlsx(reportes, nombreArchivo) {
         { v: "Detalle Cálculo Horario (Interno)", s: 1 },
         { v: "Lugar / Plantel", s: 1 },
         { v: "Generado por", s: 1 },
+        { v: "Integrantes Móvil", s: 1 },
         { v: "Solicita", s: 1 },
         { v: "Personas", s: 1 },
         { v: "Estado", s: 1 },
@@ -5103,6 +5109,9 @@ function generarDescargaXlsx(reportes, nombreArchivo) {
       const mat = (r.materiales || []).map(m => `${m.cantidad} ${m.unidad} ${m.descripcion}`).join(" | ");
       const maq = (r.maquinaria || []).map(m => `${m.cantidad} ${m.unidad} ${m.descripcion}`).join(" | ");
       const esJcRep = (r.empresa === "JC" || String(r.id || "").startsWith("OT-"));
+      const integrantesTxt = Array.isArray(r.integrantes) && r.integrantes.length
+        ? r.integrantes.map(s => String(s || "").trim()).filter(Boolean).join(", ")
+        : "—";
       resRows.push([
         { v: r.id || "", s: 6 },
         { v: esJcRep ? "JC MAQUINARIAS" : "MYC SPA", s: 3 },
@@ -5121,6 +5130,7 @@ function generarDescargaXlsx(reportes, nombreArchivo) {
         { v: infoHor.detalle, s: 3 },
         { v: r.lugar || "", s: 3 },
         { v: r.trabajador || "", s: 3 },
+        { v: integrantesTxt, s: 3 },
         { v: r.solicita || "", s: 3 },
         { v: Number(r.personas || 1), s: 3 },
         { v: r.estado || "", s: 3 },
@@ -5133,7 +5143,7 @@ function generarDescargaXlsx(reportes, nombreArchivo) {
 
     sheets.push({
       name: "Resumen General",
-      xml: buildSheetXml(resRows, [11, 16, 13, 12, 13, 15, 9, 18, 28, 30, 42, 24, 22, 18, 10, 13, 40, 30, 30, 8])
+      xml: buildSheetXml(resRows, [11, 16, 20, 22, 18, 16, 13, 12, 13, 15, 9, 20, 28, 30, 42, 24, 26, 36, 20, 10, 13, 42, 30, 30, 8])
     });
   }
 
